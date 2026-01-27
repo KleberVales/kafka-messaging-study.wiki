@@ -10,16 +10,16 @@ Topics are categories or names of data streams where messages are stored and pub
 
 3. Partitioning:
 
-- A topic is divided into partitions to allow for parallelism and scalability.
+   - A topic is divided into partitions to allow for parallelism and scalability.
 
-- Each partition is an ordered and immutable sequence of messages.
+   - Each partition is an ordered and immutable sequence of messages.
 
-- Messages within a partition have a unique offset (incremental ID).
+   - Messages within a partition have a unique offset (incremental ID).
 
 4. Replication:
 
-- Partitions are replicated across multiple brokers (Kafka servers) for fault tolerance.
+   - Partitions are replicated across multiple brokers (Kafka servers) for fault tolerance.
 
-- One replica is the leader (receives and handles requests), the others are safeguards.
+   - One replica is the leader (receives and handles requests), the others are safeguards.
 
 
