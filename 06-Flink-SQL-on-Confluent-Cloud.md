@@ -187,6 +187,84 @@ FROM orders;
 
 ```
 
+# Aggregating
+
+Aggregation in Flink SQL means combining multiple real-time events to produce summarized results, such as counts, sums, averages, or derived metrics. It is one of the most powerful features for transforming raw data into actionable insights.
+
+### Key concepts
+
+Continuous queries: aggregations are applied in real time, updating results as new events arrive.
+
+Grouping by key (GROUP BY): allows calculating metrics by categories (e.g., customer, region, product).
+
+Aggregation functions: include COUNT, SUM, AVG, MIN, MAX, and custom functions.
+
+Windowing: aggregations can be applied to time windows (e.g., by minute, hour, day).
+
+
+### Practical examples of aggregation
+
+Order count per customer
+```sql
+
+SELECT customer_id, COUNT(*) AS total_orders
+FROM orders
+GROUP BY customer_id;
+
+```
+
+Total sales values ​​by region
+
+```sql
+
+SELECT region, SUM(amount) AS total_sales
+FROM orders
+GROUP BY region;
+
+```
+
+Average order value per minute (with time window)
+
+```sql
+
+SELECT TUMBLE_START(ts, INTERVAL '1' MINUTE) AS window_start,
+       AVG(amount) AS avg_order_value
+FROM orders
+GROUP BY TUMBLE(ts, INTERVAL '1' MINUTE);
+
+```
+
+# Joining
+
+Joins in Flink SQL allow you to combine data from different streams or KTables in real time. This operation is essential for enriching events, correlating information, and generating more complete insights from multiple data sources.
+
+### Supported Join Types
+
+- Inner Join
+
+   - Returns only records that have a match in both tables/streams.
+
+   - Example: joining orders with existing customers.
+
+- Left/Right Outer Join
+
+   - Returns all records from one table, even if there is no match in the other.
+
+   - Example: listing all customers, even those without orders.
+
+- Full Outer Join
+
+   - Returns all records from both tables, with or without a match.
+
+- Temporal Joins
+
+   - Allows correlating events based on time, using windows.
+
+   - Example: correlating ad clicks with purchases made within 10 minutes.
+
+
+
+
 
 
 
