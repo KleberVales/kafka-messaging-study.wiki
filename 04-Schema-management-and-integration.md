@@ -58,6 +58,66 @@ Schema evolution is an unavoidable challenge in distributed systems: data change
 
 **- Schema Registry:** A component that centralizes and validates schema evolution, applying compatibility rules.
 
+### Types of compatibility supported by the Schema Registry
+
+- Backward compatibility
+
+   - Consumidores antigos conseguem ler mensagens produzidas com o novo schema.
+
+   - Exemplo: adicionar um novo campo com valor default.
+
+- Forward compatibility
+
+  - Consumidores novos conseguem ler mensagens antigas.
+
+  - Exemplo: remover um campo que não é mais usado.
+
+- Full compatibility
+
+  - Garante tanto backward quanto forward.
+
+  - Ideal para sistemas críticos que precisam de máxima estabilidade.
+
+- None
+
+   - Sem garantias de compatibilidade.
+
+   - Usado em cenários experimentais ou de prototipagem.
+
+# integrating with external systems via Kafka Connect.
+
+Kafka Connect is a framework that facilitates integration between Apache Kafka and external systems (databases, storage systems, APIs, data warehouses). It allows you to move data into and out of Kafka in a scalable and reliable way, without the need to write complex custom code.
+
+### Key concepts
+
+- Connectors:
+
+   - Source connectors → capturam dados de sistemas externos e publicam em tópicos Kafka.
+Exemplo: ler registros de um banco de dados relacional e enviar para Kafka.
+
+   - Sink connectors → consomem dados de tópicos Kafka e gravam em sistemas externos.
+Exemplo: enviar eventos do Kafka para um data lake ou Elasticsearch.
+
+- Workers:
+
+   - Processos que executam os connectors.
+
+   - Podem rodar em modo standalone (para testes) ou distributed (para produção).
+
+- Tasks:
+
+   - Unidades de execução de um connector.
+
+   - Permitem paralelismo e escalabilidade.
+
+### Integration with Schema Registry
+
+Kafka Connect can use the Schema Registry to ensure that data transferred between external systems and Kafka follows a consistent schema.
+
+This avoids incompatibility issues when different applications consume the same data.
+
+Example: a source connector that reads data from a MySQL database can serialize the records in Avro and register the schema in the Schema Registry, ensuring that downstream consumers understand the data correctly.
+
 
 
 
