@@ -372,6 +372,52 @@ Componente A → [Evento] → Message Broker → Componente B (reage ao evento)
 
 **Basic Topology**
 
+```text
+
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   Producer  │────▶│    Topic    │────▶│   Consumer  │
+│  (Source)   │     │ (Event Log) │     │  (Sink)     │
+└─────────────┘     └─────────────┘     └─────────────┘
+
+```
+
+### Basic Design Patterns
+
+**1. Single Producer → Single Consumer**
+
+```text
+
+[Serviço A] → [Event: User Created] → [Serviço B]
+
+```
+
+Use: Simple point-to-point communication.
+
+
+**2. Single Producer → Multiple Consumers**
+
+```text
+
+              ┌───▶ [Serviço B: Envia email]
+[Serviço A] ──┼───▶ [Serviço C: Atualiza cache]
+              └───▶ [Serviço D: Cria analytics]
+
+```
+
+Use: Broadcasting events to multiple stakeholders.
+
+**3. Fan‑In (Multiple Producers → Single Consumer)**
+
+```text
+
+[Serviço A] ───┐
+               │
+[Serviço B] ───┼───▶ [Serviço C: Aggregate Service]
+               │
+[Serviço D] ───┘
+
+```
+
 
 
 
