@@ -92,6 +92,38 @@ Serialization is a critical aspect in the development of producer-consumer syste
 
    - Adopting message versioning and backward compatibility.
 
+- Data Validation
+
+   - Ensure that received messages conform to the expected schema.
+
+   - Implement validations before deserialization to prevent failures.
+
+- Security
+
+   - Avoid insecure deserialization that can lead to attacks (e.g., object injection).
+
+   - Use reliable libraries and keep dependencies up to date.
+
+- Performance
+
+   - Minimize serialization/deserialization overhead in high message rate systems.
+
+   - Consider compression when the data volume is very large.
+
+### 📊 Format Comparison
+
+
+| Formato |	Vantagens |	Desvantagens |
+|---------|---------------|------------------|
+| JSON |	Simples, legível, suporte amplo	| Mais pesado, menos eficiente |
+| Avro	| Suporte a evolução de esquema, eficiente |	Requer ferramentas específicas |
+| Protobuf |	Compacto, rápido, multiplataforma |	Menos legível, curva de aprendizado |
+| XML	| Flexível, usado em sistemas legados	| Verboso, lento |
+
+
+
+
+
 
 
 
