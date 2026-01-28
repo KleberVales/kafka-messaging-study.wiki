@@ -79,9 +79,9 @@ Each message has a unique offset within the partition.
 
 Each partition can be served by a different broker, allowing:
 
-    - Read parallelism (multiple consumers)
+    * Read parallelism (multiple consumers)
 
-    - Write parallelism (multiple producers)
+    * Write parallelism (multiple producers)
 
 
 
