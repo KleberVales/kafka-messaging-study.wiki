@@ -54,5 +54,8 @@ Security is a fundamental aspect when building and deploying stream processing a
 
 - Compliance: Following applicable security standards (LGPD, GDPR, PCI-DSS).
 
+# Fault-tolerant Applications for Real-time Filtering
+
+
 
 
