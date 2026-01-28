@@ -210,6 +210,113 @@ Enrichment is the process of adding additional information to real-time events, 
 
    - Exemplo: calcular risco de transação com base em histórico.
 
+# Aggregation
+
+Aggregation is the process of combining multiple real-time events to produce summarized or derived results. In Kafka Streams, aggregations are fundamental for continuous analyses, such as counts, sums, averages, or more complex calculations.
+
+### Types of aggregations
+
+- Count
+
+   - Counts the number of events per key.
+
+   - Example: counting how many orders were placed per customer.
+
+- Sum / Average
+
+   - Calculates aggregated numerical values.
+
+   - Example: summing the total sales value per region.
+
+- Reduce
+
+   - Combines successive events into a single value.
+
+   - Example: maintaining the last status of an order.
+
+- Aggregate (custom)
+
+   - Allows you to define custom aggregation functions.
+
+   - Example: calculating the risk score of financial transactions.
+
+### Stateful Aggregation
+
+- Unlike stateless transformations (such as map or filter), aggregations are stateful.
+
+- State is maintained locally in RocksDB and replicated in changelogs on Kafka topics.
+
+- This ensures fault tolerance: if one instance fails, another can rebuild the state from the changelogs.
+
+# Joins
+
+Joins are operations that allow you to combine data from different streams or tables (KTables) in real time. They are fundamental for enriching events, correlating information, and generating more complete insights.
+
+### Supported join types
+
+- Stream-Stream Join
+
+   - Combines events from two different streams based on a common key.
+
+   - A time window must be defined to correlate events that arrive at close times.
+
+   - Example: correlate ad clicks (stream A) with completed purchases (stream B).
+
+- Stream-Table Join
+
+   - Combines a stream with a table (KTable) that represents the current state of the data.
+
+   - Example: enriching transactions (stream) with customer data stored in a KTable.
+
+- Table-Table Join
+
+   - Combines two tables (KTables) based on a key.
+
+   - Example: Joining inventory data with pricing data to form a consolidated product view.
+
+### Key features
+
+Stateful processing: Joins maintain local state (via RocksDB) and replicate in changelogs for fault tolerance.
+
+Windowing: In stream joins, it is necessary to define time windows (e.g., 5 minutes) to correlate events arriving at different times.
+
+Delivery semantics: Kafka Streams supports exactly-once processing, ensuring consistency even in failure scenarios.
 
 
+# Windowed Operations
 
+In Kafka Streams, windowing operations allow you to group and process events at defined time intervals. This is essential for temporal analyses, such as calculating metrics per minute, detecting patterns in second-level windows, or consolidating data into specific periods.
+
+### Key Concepts
+
+Time window: interval used to group related events.
+
+Events with timestamps: Kafka Streams uses the timestamp of events to determine which window they belong to.
+
+Stateful processing: window operations maintain local state (via RocksDB) and replicate in changelogs for fault tolerance.
+
+### Supported Window Types
+
+- Tumbling windows
+
+   - Fixed, non-overlapping windows.
+
+   - Example: counting events every 1 minute.
+
+- Hopping windows
+
+   - Fixed windows that can overlap.
+
+   - Example: calculating average sales in 5-minute windows with a 1-minute jump.
+
+- Sliding windows
+
+   - Movable windows that adjust as events arrive.
+
+   - Example: detecting fraud patterns in consecutive transactions.
+
+- Session windows
+
+   - Dynamic windows based on activity sessions, delimited by periods of inactivity.
+
+   - Example: measuring the duration of a user session on a website.
