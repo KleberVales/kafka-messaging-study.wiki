@@ -112,6 +112,104 @@ In stream processing systems using Kafka Streams, fault tolerance is essential t
 
    - Detect and react quickly to failures.
 
+# Transformation
+
+In Kafka Streams, transformation means applying operations to events flowing in real time, modifying, enriching, or reorganizing data according to business rules. It is one of the pillars of stream processing, allowing applications to convert raw data into useful information.
+
+### Types of transformations
+
+**- Map**
+
+    - Transforms each record into another record.
+
+    - Example: convert a text field to uppercase.
+
+**- FlatMap**
+
+    - An input record can generate multiple output records.
+
+    - Example: splitting a sentence into several words.
+
+**- Filter**
+
+    - Removes records that do not meet a condition.
+
+    - Example: discarding transactions below a minimum value.
+
+**- GroupBy / Aggregate**
+
+    - Groups records by key and applies aggregation functions.
+
+    - Example: summing sales by region.
+
+**- Join**
+
+    - Combines different streams or tables (KTable).
+
+    - Example: joining transaction data with customer data.
+
+**- Branch**
+
+    - Divides a stream into multiple flows based on conditions.
+
+    - Example: separating approved and rejected orders.
+
+### Stateful vs. Stateless Transformations
+
+- Stateless: do not depend on history or state (e.g., map, filter).
+
+- Stateful: depend on maintaining local state (e.g., aggregate, join).
+
+- They use RocksDB to store state and changelogs in Kafka topics for recovery in case of failure.
+
+### Practical examples
+
+- Data normalization: converting input formats to a single standard.
+
+- Enrichment: adding external information (e.g., customer data) to the event.
+
+- Pattern detection: identifying sequences of events that indicate fraud.
+
+- Routing: directing events to different topics based on rules.
+
+# Enrichment
+
+Enrichment is the process of adding additional information to real-time events, making them more complete and useful for analysis or decision-making. In Kafka Streams, this typically means combining data from different sources or enriching messages with extra context.
+
+### Key concepts
+
+- Data enrichment: adding extra attributes to an event to give it more meaning.
+
+- External sources: data can come from other Kafka topics, databases, APIs, or reference systems.
+
+- Objective: transforming raw events into rich, actionable information.
+
+### Enrichment techniques in Kafka Streams
+
+- Joins entre streams
+
+   - Combinar dois fluxos de eventos em tempo real.
+
+   - Exemplo: juntar transações financeiras com dados de geolocalização.
+
+- Joins entre stream e tabela (KTable)
+
+   - Usar uma tabela de referência (ex.: dados de clientes) para enriquecer eventos de um stream.
+
+   - Exemplo: adicionar nome e perfil do cliente a cada transação.
+
+- Lookup em sistemas externos
+
+   - Consultar APIs ou bancos de dados externos durante o processamento.
+
+   - Exemplo: validar dados de cartão de crédito em um serviço antifraude.
+
+- Enriquecimento baseado em contexto
+
+   - Adicionar informações derivadas, como cálculos, classificações ou categorias.
+
+   - Exemplo: calcular risco de transação com base em histórico.
+
 
 
 
