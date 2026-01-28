@@ -121,6 +121,71 @@ Serialization is a critical aspect in the development of producer-consumer syste
 | XML	| Flexível, usado em sistemas legados	| Verboso, lento |
 
 
+# Delivery Guarantees
+
+In distributed producer-consumer systems, ensuring the correct delivery of messages is fundamental to maintaining the consistency and reliability of the application. Delivery guarantee mechanisms define how messages are delivered and processed, even in the event of failures.
+
+### 🛠️ Types of delivery guarantees
+
+- At-most-once
+
+   - The message is delivered at most once.
+
+   - Message loss may occur in case of failure.
+
+   - Advantage: low latency and simplicity.
+
+   - Typical use: real-time monitoring systems, where missing some events does not compromise the result.
+
+- At-least-once
+
+   - The message is delivered one or more times.
+
+   - Duplication may occur, requiring idempotence at the consumer level.
+
+   - Advantage: ensures that no message is lost.
+
+   - Typical use: financial or ordering systems, where losing messages is unacceptable.
+
+- Exactly-once
+
+   - The message is delivered only once and processed exactly once.
+
+   - It is the strongest guarantee, but also the most complex and costly.
+
+   - It requires coordination between producer, broker, and consumer.
+
+   - Typical use: banking transactions, consistency-critical systems.
+
+### ⚙️ Best practices
+
+- Consumer idempotence
+
+   - Essential for handling duplications in at-least-once models.
+
+   - Example: updating account balance only if the transaction has not yet been recorded.
+
+- Persistence and Confirmation
+
+   - Producers must persist messages before confirming delivery.
+
+   - Consumers should only confirm processing after ensuring local persistence.
+
+- Using offsets and commits
+
+   - In systems like Kafka, offsets control the read point.
+
+   - Synchronous commits ensure consistency, while asynchronous commits improve performance.
+
+- Monitoring and Metrics
+
+   - Track delivery, duplication, and loss rates.
+
+   - Alerts help detect failures in the message flow.
+
+### Fine Tuning Latency/Throughput
+
+
 
 
 
