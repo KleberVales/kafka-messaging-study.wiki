@@ -56,6 +56,62 @@ Security is a fundamental aspect when building and deploying stream processing a
 
 # Fault-tolerant Applications for Real-time Filtering
 
+In stream processing systems using Kafka Streams, fault tolerance is essential to ensure that real-time data processing continues to function even in the face of problems such as instance crashes, network failures, or data corruption.
+
+### Key concepts
+
+**- Fault tolerance:** the application's ability to continue operating correctly even when parts of the system fail.
+
+**- Real-time filtering:** the process of selecting, transforming, or discarding real-time events based on defined rules.
+
+### Fault tolerance mechanisms in Kafka Streams
+
+- Stateful processing with RocksDB
+
+   - Local states (e.g., counts, aggregations) are stored in RocksDB.
+
+   - These states are replicated in changelogs on Kafka topics, allowing recovery in case of failure.
+
+- Automatic rebalancing
+
+   - When an instance fails, its tasks are redistributed to other active instances.
+
+   - Ensures continuity without manual intervention.
+
+- Exactly-once processing
+
+   - Kafka Streams supports exactly-once delivery semantics, preventing duplication or loss of events during failures.
+
+- Checkpointing and Recovery
+
+   - States are periodically recorded in internal topics.
+
+   - Upon restart, the application rebuilds its state from these checkpoints.
+
+### Strategies for real-time filtering applications
+
+- Idempotency
+
+   - Ensure that filtering operations can be reapplied without side effects.
+
+   - Example: discard duplicate events based on a unique key.
+
+- Use of Dead-Letter Topics (DLQ)
+
+   - Invalid or unprocessable events are sent to a separate topic.
+
+   - Prevents failures in specific data from interrupting the flow.
+
+- Horizontal Scalability
+
+   - Run multiple instances of the application to distribute load and increase resilience.
+
+- Monitoring and Alerting
+
+   - Integrate Kafka Streams metrics (latency, throughput, failures) into observability systems.
+
+   - Detect and react quickly to failures.
+
 
 
 
