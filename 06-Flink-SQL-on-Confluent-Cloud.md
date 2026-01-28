@@ -262,11 +262,63 @@ Joins in Flink SQL allow you to combine data from different streams or KTables i
 
    - Example: correlating ad clicks with purchases made within 10 minutes.
 
+# Windowed operations on streaming data
 
+In Flink SQL, windowing operations allow you to group and process events at specific time intervals. This is essential for temporal analyses, such as calculating metrics per minute, detecting patterns in second-level windows, or consolidating data into specific periods.
 
+### Key Concepts
 
+Streams as dynamic tables: each event is treated as a continuously arriving row.
 
+Windowing: defines time intervals to group related events.
 
+Continuous queries: results are updated in real time as new events arrive.
+
+Watermarks: used to handle out-of-order events, ensuring consistency in processing.
+
+### Tipos de janelas suportadas
+
+- Tumbling windows
+
+   - Fixed, non-overlapping windows.
+
+   - Example: counting orders every 1 minute.
+
+```sql 
+
+SELECT TUMBLE_START(ts, INTERVAL '1' MINUTE) AS window_start,
+       COUNT(*) AS total_orders
+FROM orders
+GROUP BY TUMBLE(ts, INTERVAL '1' MINUTE);
+
+```
+
+- Hopping windows
+
+   - Fixed windows that can overlap.
+
+   - Example: Calculate average sales in 5-minute windows with a 1-minute jump.
+
+```sql
+
+SELECT HOP_START(ts, INTERVAL '1' MINUTE, INTERVAL '5' MINUTE) AS window_start,
+       AVG(amount) AS avg_sales
+FROM orders
+GROUP BY HOP(ts, INTERVAL '1' MINUTE, INTERVAL '5' MINUTE);
+
+```
+
+- Sliding windows
+
+   - Movable windows that adjust as events arrive.
+
+   - Useful for detecting ongoing patterns.
+
+- Session windows
+
+   - Dynamic windows based on activity sessions, delimited by periods of inactivity.
+
+   - Example: measuring the duration of user sessions on a website.
 
 
 
