@@ -321,6 +321,57 @@ props.put("heartbeat.interval.ms", 3000);  // 3 seconds
 
 ```
 
+# Basic Event‑Stream Design
+
+Basic Event-Stream Design is an architectural pattern where system components communicate by sending and consuming asynchronous events, typically using a platform like Apache Kafka. It is the foundation of Event-Driven Architecture (EDA).
+
+
+### Central Concept
+
+```text
+
+Componente A → [Evento] → Message Broker → Componente B (reage ao evento)
+     ↓                              ↓
+  Produz evento                Consome evento
+
+```
+
+### Fundamental Elements
+
+**Event**
+
+```json
+
+{
+  "event_id": "550e8400-e29b-41d4-a716-446655440000",
+  "event_type": "ORDER_CREATED",
+  "timestamp": "2024-01-28T10:30:00Z",
+  "source": "orders-service",
+  "version": "1.0",
+  "payload": {
+    "order_id": "ORD-12345",
+    "customer_id": "CUST-987",
+    "amount": 299.99,
+    "items": [
+      {"product_id": "P-001", "quantity": 2}
+    ]
+  }
+}
+
+```
+
+- Characteristics of a good event:
+
+   - Atomicity: Represents something that happened
+
+   - Immutable: Never changes after creation
+
+   - Self-contained: Has all the necessary data
+
+   - Unique namespace: Unique event type in the system
+
+**Basic Topology**
+
 
 
 
