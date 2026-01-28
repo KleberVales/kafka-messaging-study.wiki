@@ -60,9 +60,9 @@ In stream processing systems using Kafka Streams, fault tolerance is essential t
 
 ### Key concepts
 
-**- Fault tolerance:** the application's ability to continue operating correctly even when parts of the system fail.
+- **Fault tolerance:** the application's ability to continue operating correctly even when parts of the system fail.
 
-**- Real-time filtering:** the process of selecting, transforming, or discarding real-time events based on defined rules.
+- **Real-time filtering:** the process of selecting, transforming, or discarding real-time events based on defined rules.
 
 ### Fault tolerance mechanisms in Kafka Streams
 
@@ -118,37 +118,37 @@ In Kafka Streams, transformation means applying operations to events flowing in 
 
 ### Types of transformations
 
-**- Map**
+- **Map**
 
     - Transforms each record into another record.
 
     - Example: convert a text field to uppercase.
 
-**- FlatMap**
+- **FlatMap**
 
     - An input record can generate multiple output records.
 
     - Example: splitting a sentence into several words.
 
-**- Filter**
+- **Filter**
 
     - Removes records that do not meet a condition.
 
     - Example: discarding transactions below a minimum value.
 
-**- GroupBy / Aggregate**
+- **GroupBy / Aggregate**
 
     - Groups records by key and applies aggregation functions.
 
     - Example: summing sales by region.
 
-**- Join**
+- **Join**
 
     - Combines different streams or tables (KTable).
 
     - Example: joining transaction data with customer data.
 
-**- Branch**
+- **Branch**
 
     - Divides a stream into multiple flows based on conditions.
 
