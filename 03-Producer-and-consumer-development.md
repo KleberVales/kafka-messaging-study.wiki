@@ -56,6 +56,43 @@ To ensure that applications acting as consumers in distributed systems are relia
 | Logging e métricas |	Facilita diagnóstico e otimização |
 
 
+# Handling Serialization
+
+Serialization is a critical aspect in the development of producer-consumer systems, as it ensures that data can be transmitted between different components in a consistent and efficient manner.
+
+### 🛠️ Key concepts
+
+- Definition
+
+   - Serialization is the process of converting objects or data structures into a format that can be stored or transmitted (JSON, Avro, Protobuf, XML).
+
+   - Deserialization is the reverse process: reconstructing the original object from the serialized format.
+
+- Common Formats
+
+   - JSON: Human-readable, widely supported, but less efficient in terms of size.
+
+   - Avro: Used in streaming systems (Kafka), supports schema evolution.
+
+   - Protobuf (Protocol Buffers): Binary, compact and fast, ideal for high performance.
+
+   - XML: More verbose, but useful in legacy integrations.
+
+### ⚙️ Best practices
+
+- Format Selection
+
+   - Evaluate trade-offs between readability and efficiency.
+
+   - Use binary formats (Avro, Protobuf) in high-performance systems.
+
+- Scheme Evolution
+
+   - Planning for future changes without breaking compatibility.
+
+   - Adopting message versioning and backward compatibility.
+
+
 
 
 
