@@ -24,10 +24,5 @@ In Apache Kafka, a broker is an individual server or node responsible for storin
 
 # Broker → Consumer
 
-- There is no direct communication.
-
-- There is no callback between producer and consumer.
-
-- The consumer reads whenever they want.
 
 
