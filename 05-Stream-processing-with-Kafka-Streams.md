@@ -1,4 +1,4 @@
-# building and deploying secure
+# Building and deploying secure
 
 Security is a fundamental aspect when building and deploying stream processing applications with Kafka Streams. Since these applications handle real-time and often critical data, ensuring confidentiality, integrity, and availability is essential.
 
