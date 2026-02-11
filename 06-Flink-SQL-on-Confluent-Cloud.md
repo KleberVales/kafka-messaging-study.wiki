@@ -1,4 +1,4 @@
-# building real-time stream processing applications with SQL
+# Building real-time stream processing applications with SQL
 
 Flink SQL in Confluent Cloud allows you to create real-time stream processing applications using only SQL queries, without needing to write Java or Scala code. This democratizes access to streaming, making it simpler for data analysts and engineers who already have SQL proficiency.
 
