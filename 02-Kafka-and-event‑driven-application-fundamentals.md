@@ -1,32 +1,6 @@
 # topics
 
-Topics are categories or names of data streams where messages are stored and published. They are the fundamental unit of data organization in Kafka.
-
-### Characteristics of the Topics:
-
-- Unique Identifier: Each topic has a unique name in the Kafka cluster, used to produce and consume messages.
-
-- Immutability of Messages: Once written, messages in a topic cannot be changed (they are append-only).
-
-- Partitioning:
-
-   - A topic is divided into partitions to allow for parallelism and scalability.
-
-   - Each partition is an ordered and immutable sequence of messages.
-
-   - Messages within a partition have a unique offset (incremental ID).
-
-- Replication:
-
-   - Partitions are replicated across multiple brokers (Kafka servers) for fault tolerance.
-
-   - One replica is the leader (receives and handles requests), the others are safeguards.
-
-### How it works:
-
-**Producers:** Publish messages to a topic (specifying the partition or using a key to define the partition).
-
-**Consumers:** Read messages from a topic, partition by partition, starting from a specific offset.
+A cluster is a collection of multiple brokers; a broker is a Kafka server that stores data, receives messages from the producer, and delivers messages to the consumer. A topic is a logical structure created within the cluster; physically, it is divided into partitions.
 
 ### Basic Commands (Kafka CLI):
 
