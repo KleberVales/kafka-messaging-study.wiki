@@ -84,7 +84,7 @@ Schema evolution is an unavoidable challenge in distributed systems: data change
 
    - Usado em cenários experimentais ou de prototipagem.
 
-# integrating with external systems via Kafka Connect.
+# Integrating with external systems via Kafka Connect
 
 Kafka Connect is a framework that facilitates integration between Apache Kafka and external systems (databases, storage systems, APIs, data warehouses). It allows you to move data into and out of Kafka in a scalable and reliable way, without the need to write complex custom code.
 
