@@ -22,7 +22,7 @@ Events in Kafka are immutable records of real-time occurrences—such as user cl
 
 In Apache Kafka, a broker is an individual server or node responsible for storing data (messages) and managing streaming within a cluster. They act as intermediaries between producers (who send) and consumers (who read) of data, writing messages to disk to ensure durability, high performance, and fault tolerance.
 
-# Producer → Consumer
+# Broker → Consumer
 
 - There is no direct communication.
 
