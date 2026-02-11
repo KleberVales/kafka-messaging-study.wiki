@@ -1,6 +1,6 @@
 # topics
 
-A cluster is a collection of multiple brokers; a broker is a Kafka server that stores data, receives messages from the producer, and delivers messages to the consumer. A topic is a logical structure created within the cluster; physically, it is divided into partitions.
+A cluster is a collection of multiple brokers; a broker is a Kafka server that stores data, receives messages from the producer, and delivers messages to the consumer. A **topic** is a logical structure created within the cluster; physically, it is divided into partitions.
 
 ### Basic Commands (Kafka CLI):
 
