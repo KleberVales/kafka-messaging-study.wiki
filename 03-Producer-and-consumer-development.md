@@ -49,11 +49,11 @@ To ensure that applications acting as consumers in distributed systems are relia
 
 | Prática  |	Benefício  |
 |----------|---------------|
-|Retry com backoff |	Evita sobrecarga e melhora resiliência |
-| Circuit breaker |	Protege contra cascata de falhas |
-| Idempotência	| Garante consistência em reprocessamentos |
-| Dead-letter queue |	Isola mensagens problemáticas |
-| Logging e métricas |	Facilita diagnóstico e otimização |
+|Retry com backoff |	It prevents overload and improves resilience |
+| Circuit breaker |	Protects against cascading failures |
+| Idempotência	| Ensures consistency in reprocessing |
+| Dead-letter queue |	Isolate problematic messages |
+| Logging e métricas |	It facilitates diagnosis and optimization |
 
 
 # Handling Serialization
@@ -115,10 +115,10 @@ Serialization is a critical aspect in the development of producer-consumer syste
 
 | Formato |	Vantagens |	Desvantagens |
 |---------|---------------|------------------|
-| JSON |	Simples, legível, suporte amplo	| Mais pesado, menos eficiente |
-| Avro	| Suporte a evolução de esquema, eficiente |	Requer ferramentas específicas |
-| Protobuf |	Compacto, rápido, multiplataforma |	Menos legível, curva de aprendizado |
-| XML	| Flexível, usado em sistemas legados	| Verboso, lento |
+| JSON |	Simple, legible, broad support	| Heavier, less efficient |
+| Avro	| Support for efficient scheme evolution | Requires specific tools |
+| Protobuf |	Compact, fast, multiplatform |	Less legible, learning curve |
+| XML	| Flexible, used in legacy systems	| Verbose, slow |
 
 
 # Delivery Guarantees
