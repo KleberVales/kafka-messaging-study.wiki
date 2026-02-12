@@ -19,8 +19,7 @@ kafka-topics.sh --describe --topic meu_topico
 
 # Partitions in Kafka
 
-Partitions are one of Kafka's most important features, responsible for its scalability and performance.\ 
-Partitions are subdivisions of a Kafka topic. Each topic can be divided into multiple partitions, which are:
+Partitions are subdivisions of topics. Within a partition, messages have a guaranteed order.. Each topic can be divided into multiple partitions, which are:
 
 - Parallelism units for reading and writing
 
