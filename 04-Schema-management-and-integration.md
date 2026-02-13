@@ -150,12 +150,12 @@ BACKWARD_TRANSITIVE | New schema compatible with all previous versions | Stricte
 
 <p align="justify">Kafka Connect solves a common problem: instead of writing custom code to move data between Kafka and databases, cloud storage, or SaaS applications, you use pre-built connectors configured for your needs.<p/>
 
-```graph LR
-    A[Database] -->|Source Connector| B[Kafka]
-    B -->|Sink Connector| C[Data Warehouse]
-    B -->|Sink Connector| D[Elasticsearch]
-    E[Application] -->|Source Connector| B
-```
+<!-- Adicione ao seu layout ou _includes/head.html -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true });
+</script>
+
 
 
 
