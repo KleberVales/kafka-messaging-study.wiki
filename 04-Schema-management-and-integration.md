@@ -76,6 +76,31 @@ It operates as a separate application that provides a centralized repository for
 
 <p align="justify">Schema Registry exists to solve a fundamental challenge with Kafka: Kafka brokers themselves only handle byte arrays and have no knowledge of the data structure they store . The Schema Registry manages this structure externally through a clear division of responsibilities:</p>
 
+Component | Role
+-- | --
+Kafka Cluster | Stores and transmits messages as byte arrays; does not validate data structure .
+Schema Registry | Manages, stores, and serves schemas; ensures data format compatibility .
+
+### How It Works (Step-by-Step Flow)
+
+**Producer Side**
+
+- Producer defines a schema (usually Avro).
+- Producer registers schema in Schema Registry.
+- Registry returns a schema ID.
+- Producer serializes message:
+    - Embeds schema ID in message
+    - Sends message to Kafka topic
+
+**Consumer Side**
+
+- Consumer reads message.
+- Extracts schema ID.
+- Fetches schema from Registry.
+- Deserializes safely.
+
+The schema ID is stored in the message payload header (not as full schema).
+
 
 
 
