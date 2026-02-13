@@ -32,6 +32,42 @@ In Kafka systems, schemas are often written using:
 * Protobuf
 * JSON Schema
 
+### What is Schema Management?
+
+Schema management is the process of:
+
+* Creating schemas
+* Versioning schemas
+* Validating compatibility
+* Enforcing rules
+* Storing schemas centrally
+
+In Kafka ecosystems, this is usually done with: Confluent Schema Registry
+
+The Schema Registry:
+
+* Stores all schemas centrally
+* Assigns schema IDs
+* Ensures compatibility between versions
+* Allows producers and consumers to validate messages
+
+### What is Schema Integration?
+
+Schema integration means:
+
+Integrating schema validation into your producers and consumers.
+
+Example flow:
+
+1. Producer sends event
+2. Producer registers schema in Schema Registry
+3. Schema ID is embedded in message
+4. Consumer reads schema ID
+5. Consumer fetches schema
+6. Consumer deserializes safely
+
+This ensures both sides agree on structure.
+
 
 # Using Schema Registry
 
