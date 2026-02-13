@@ -143,3 +143,21 @@ BACKWARD_TRANSITIVE | New schema compatible with all previous versions | Stricte
 
 # Integrating with external systems via Kafka Connect
 
+<p align="justify">Kafka Connect is a framework and runtime for building and running connectors that move data between Kafka and external systems at scale. Think of it as the "plumbing" that connects Kafka to the rest of your data infrastructure.<p/>
+
+
+### What is Kafka Connect?
+
+<p align="justify">Kafka Connect solves a common problem: instead of writing custom code to move data between Kafka and databases, cloud storage, or SaaS applications, you use pre-built connectors configured for your needs.<p/>
+
+graph LR
+    A[Database] -->|Source Connector| B[Kafka]
+    B -->|Sink Connector| C[Data Warehouse]
+    B -->|Sink Connector| D[Elasticsearch]
+    E[Application] -->|Source Connector| B
+
+
+
+
+
+
