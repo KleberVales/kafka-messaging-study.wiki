@@ -186,6 +186,8 @@ Analytics | BigQuery, Snowflake | Real-time analytics
 
 Let's see how Kafka Connect integrates multiple systems:
 
+```text
+
 E-commerce Platform Data Flow
 ┌─────────────────────────────────────────────────────────────┐
 │                    Source Connectors                          │
@@ -213,7 +215,7 @@ E-commerce Platform Data Flow
 └─────────────────────────────────────────────────────────────┘
 
 
-
+```
 
 
 
