@@ -101,15 +101,45 @@ Schema Registry | Manages, stores, and serves schemas; ensures data format compa
 
 The schema ID is stored in the message payload header (not as full schema).
 
-
-
-
-
 # Managing Schema Evolution
+
+Schema evolution refers to how schemas change over time as business requirements evolve, while maintaining compatibility between producers and consumers. This is critical because in Kafka, producers and consumers are completely decoupled and can be updated independently.
+
+### The Challenge
+
+Consider this scenario:
+
+- Producer wants to add a new field email to user records
+- Consumer applications are still running older versions expecting only name and age
+- Without proper evolution management, consumers would crash when seeing unknown fields
+
+### How Schema Registry Solves Evolution
+
+Schema Registry enforces compatibility rules that determine what schema changes are allowed. Here's how it works:
+
+**1. Schema Versioning**
+
+Each schema in the registry maintains a version history:
+
+```text
+Topic: "users"
+├── Version 1: {name, age}
+├── Version 2: {name, age, email}  ← New field added
+└── Version 3: {name, age, email, address}  ← Another evolution
+```
+
+**2. Compatibility Types**
+
+Schema Registry supports several compatibility levels:
+
+Type | Description | Example
+-- | -- | --
+BACKWARD | New schema can read data written with old schema | Adding optional fields (consumers using old schema can still read new data)
+FORWARD | Old schema can read data written with new schema | Removing fields (new consumers handle missing data)
+FULL | Both backward and forward compatible | Adding/removing optional fields carefully
+NONE | No compatibility checks | Any change allowed (risky!)
+BACKWARD_TRANSITIVE | New schema compatible with all previous versions | Strictest: must work with Version 1, 2, 3, etc.
 
 
 # Integrating with external systems via Kafka Connect
-
-
-
 
