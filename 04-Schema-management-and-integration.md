@@ -158,6 +158,60 @@ graph LR
     E[Application] -->|Source Connector| B
 ```
 
+### Connector Types
+
+**1. Source Connectors (Import data INTO Kafka)**
+
+Pull data from external systems and publish to Kafka topics:
+
+Source System | Example Connectors | Common Use Cases
+-- | -- | --
+Databases | JDBC, Debezium (CDC) | Capture table changes, replicate data
+Files | FileStream, SFTP | Ingest log files, CSV imports
+Cloud Storage | S3 Source, GCS Source | Process historical data
+SaaS | Salesforce, ServiceNow | Sync CRM data
+
+**2. Sink Connectors (Export data FROM Kafka)**
+
+Push data from Kafka topics to external systems:
+
+Sink System | Example Connectors | Common Use Cases
+-- | -- | --
+Databases | JDBC Sink, Cassandra | Update reporting DBs
+Search | Elasticsearch Sink | Index for searching
+Cloud Storage | S3 Sink, HDFS | Data lake ingestion
+Analytics | BigQuery, Snowflake | Real-time analytics
+
+### Real-World Example: E-commerce Platform
+
+Let's see how Kafka Connect integrates multiple systems:
+
+E-commerce Platform Data Flow
+┌─────────────────────────────────────────────────────────────┐
+│                    Source Connectors                          │
+├─────────────────────────────────────────────────────────────┤
+│  PostgreSQL (Orders DB)  →  [Debezium CDC Connector]        │
+│                             ↓                                 │
+│                          "orders" topic                      │
+│                             ↓                                 │
+│  MySQL (Inventory)       →  [JDBC Source Connector]         │
+│                             ↓                                 │
+│                          "inventory" topic                    │
+└─────────────────────────────────────────────────────────────┘
+
+                              ↓
+                    Kafka Cluster
+                              ↓
+
+┌─────────────────────────────────────────────────────────────┐
+│                     Sink Connectors                           │
+├─────────────────────────────────────────────────────────────┤
+│  "orders" topic  →  [Elasticsearch Sink]  →  Search Index   │
+│  "orders" topic  →  [S3 Sink]           →  Data Lake        │
+│  "orders" topic  →  [JDBC Sink]         →  Analytics DB     │
+│  "inventory" topic→ [Redis Sink]        →  Cache            │
+└─────────────────────────────────────────────────────────────┘
+
 
 
 
