@@ -71,6 +71,14 @@ This ensures both sides agree on structure.
 
 # Using Schema Registry
 
+<p align="justify">Schema Registry is external to and independent of Kafka brokers.\
+It operates as a separate application that provides a centralized repository for managing data schemas, which is essential for maintaining data consistency in Kafka-based systems.</p>
+
+<p align="justify">Schema Registry exists to solve a fundamental challenge with Kafka: Kafka brokers themselves only handle byte arrays and have no knowledge of the data structure they store . The Schema Registry manages this structure externally through a clear division of responsibilities:</p>
+
+
+
+
 
 # Managing Schema Evolution
 
