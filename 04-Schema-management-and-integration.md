@@ -190,15 +190,15 @@ Let's see how Kafka Connect integrates multiple systems:
 
 E-commerce Platform Data Flow
 ┌─────────────────────────────────────────────────────────────┐
-│                    Source Connectors                          │
+│                    Source Connectors                        │
 ├─────────────────────────────────────────────────────────────┤
 │  PostgreSQL (Orders DB)  →  [Debezium CDC Connector]        │
-│                             ↓                                 │
-│                          "orders" topic                      │
-│                             ↓                                 │
+│                             ↓                               │
+│                          "orders" topic                     │
+│                             ↓                               │
 │  MySQL (Inventory)       →  [JDBC Source Connector]         │
-│                             ↓                                 │
-│                          "inventory" topic                    │
+│                             ↓                               │
+│                          "inventory" topic                  │
 └─────────────────────────────────────────────────────────────┘
 
                               ↓
@@ -206,7 +206,7 @@ E-commerce Platform Data Flow
                               ↓
 
 ┌─────────────────────────────────────────────────────────────┐
-│                     Sink Connectors                           │
+│                     Sink Connectors                         │
 ├─────────────────────────────────────────────────────────────┤
 │  "orders" topic  →  [Elasticsearch Sink]  →  Search Index   │
 │  "orders" topic  →  [S3 Sink]           →  Data Lake        │
