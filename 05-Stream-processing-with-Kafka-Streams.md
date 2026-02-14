@@ -9,7 +9,7 @@ Component/Concept | Description | Benefit/Function
 -- | -- | --
 Client Library | It's a Java/Scala library that integrates directly into your application. | Simple implementation; does not require a separate processing cluster.
 Processing Topology | It is a graph that defines the processing logic, composed of processors (nodes) connected by streams (edges). | Logical abstraction of the data flow; allows complex operations.
-Processador de Fonte (Source Processor) | Um processador especial que consome dados diretamente de um ou mais tópicos Kafka. | Ponto de entrada dos dados na topologia.
+Source Processor | A special processor that consumes data directly from one or more Kafka topics. | Data entry point into the topology.
 Processador de Sumidouro (Sink Processor) | Um processador especial que envia os dados processados para um tópico Kafka específico. | Ponto de saída dos dados processados.
 KStream | Representa um fluxo de registos (records) de dados em movimento, um "rio" de eventos. Cada registo é um par chave-valor imutável. | Ideal para processar cada evento individualmente (ex: filtragem, transformação).
 KTable | Representa o estado atual de um fluxo de dados, como uma "tabela" de uma base de dados, onde cada chave tem um único valor (o mais recente). | Perfeito para operações que exigem conhecimento do estado atual (ex: junções, agregações).
