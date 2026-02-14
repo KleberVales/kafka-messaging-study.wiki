@@ -17,6 +17,13 @@ State Store | Local storage (e.g., RocksDB) that allows the application to maint
 Time | Support for different time concepts: event-time (when the event occurred), processing-time (when it is processed), and ingestion-time (when it arrives at Kafka). | Essential for time-based processing (e.g., windows) with precision.
 Processing Guarantees | Offers exactly-once semantics, ensuring that each record is processed only once, even in case of failures. | Consistency and reliability of results, essential for critical use cases.
 
+### Architecture and Parallelism
+
+A Kafka Streams application is not a monolithic block. Its architecture is designed to scale horizontally transparently:
+
+- **Tasks:** The logical topology is divided into multiple tasks. The maximum number of tasks is generally determined by the number of partitions of the input topics. Each task processes a subset of the data independently.
+
+- **Instances and Threads:** You can run multiple instances of your application (for high availability and scalability), and each instance can have multiple stream threads. Kafka Streams automatically balances the task assignment between the available threads and instances. If you add more instances, the work is redistributed (rebalancing).
 
 
 # Building and deploying secure
