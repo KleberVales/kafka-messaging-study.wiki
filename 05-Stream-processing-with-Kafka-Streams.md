@@ -25,8 +25,18 @@ A Kafka Streams application is not a monolithic block. Its architecture is desig
 
 - **Instances and Threads:** You can run multiple instances of your application (for high availability and scalability), and each instance can have multiple stream threads. Kafka Streams automatically balances the task assignment between the available threads and instances. If you add more instances, the work is redistributed (rebalancing).
 
+### Kafka Streams vs. "Pure" Consumers/Producers
+
+It is important to distinguish Kafka Streams from standard Apache Kafka producers and consumers:
+
+- **Standard Producers/Consumers:** These are great for moving data from point A to point B or for implementing simple consumption logic, where each message is processed in isolation and without memory of previous messages. Parallelism and state management are left entirely to the developer.
+
+- **Kafka Streams:** Builds on top of producers/consumers to provide a higher layer of abstraction. It automatically manages parallelism, state (fault-tolerant), and provides a rich DSL for expressing complex processing logic (joins, aggregations, windows) with few lines of code. All this works as an integrated library in your application, without the need for a dedicated processing cluster.
+
 
 # Building and deploying secure
+
+<p align="justify"> Building and deploying a Kafka Streams application securely means going beyond processing logic and incorporating security measures to protect the data and the pipeline itself. A secure deployment ensures the confidentiality (data unreadable to interceptors), integrity (data not altered during transit), and authenticity (only authorized applications communicate) of the entire system.</p>
 
 
 # Fault-tolerant Applications for Real-time Filtering
