@@ -56,6 +56,16 @@ The first step towards secure communication is establishing an encrypted and aut
 
 - **Practical Configuration:** To enable SSL encryption and client authentication, you need to configure the Kafka Streams application with a set of specific properties that point to the keystore and truststore files.
 
+### 2. Alternative Authentication with SASL
+
+In addition to SSL, Kafka offers the SASL (Simple Authentication and Security Layer) framework for authentication, which can be used with or without encryption (SASL_PLAINTEXT or SASL_SSL).
+
+### 3. Authorization with Access Control Lists (ACLs)
+
+After the application is authenticated, the Kafka cluster uses ACLs (Access Control Lists) to authorize the operations it can perform. A Kafka Streams application is not a simple consumer/producer; it manages internal topics and consumption groups, so its permission needs are specific.
+
+The fundamental security principle is the principle of least privilege: grant the application only the permissions strictly necessary to function.
+
 
 # Fault-tolerant Applications for Real-time Filtering
 
