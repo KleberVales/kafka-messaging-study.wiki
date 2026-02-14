@@ -12,10 +12,10 @@ Processing Topology | It is a graph that defines the processing logic, composed 
 Source Processor | A special processor that consumes data directly from one or more Kafka topics. | Data entry point into the topology.
 Sink Processor | A special processor that sends processed data to a specific Kafka topic. | Exit point for processed data.
 KStream | Represents a stream of moving data records, a "river" of events. Each record is an immutable key-value pair. | Ideal for processing each event individually (e.g., filtering, transformation).
-KTable | Representa o estado atual de um fluxo de dados, como uma "tabela" de uma base de dados, onde cada chave tem um único valor (o mais recente). | Perfeito para operações que exigem conhecimento do estado atual (ex: junções, agregações).
-State Store (Loja de Estado) | Armazenamento local (ex: RocksDB) que permite à aplicação manter e consultar estado. Este estado é tolerante a falhas, sendo replicado num tópico Kafka. | Habilita operações com estado, como agregações e janelas temporais.
-Tempo (Time) | Suporte a diferentes conceitos de tempo: event-time (quando o evento ocorreu), processing-time (quando é processado) e ingestion-time (quando chega ao Kafka). | Essencial para processamento baseado em tempo (ex: janelas) com precisão.
-Garantias de Processamento (Processing Guarantees) | Oferece semânticas exactly-once (exatamente-uma-vez), garantindo que cada registo é processado uma única vez, mesmo em caso de falhas. | Consistência e fiabilidade dos resultados, essencial para casos de uso críticos.
+KTable | Represents the current state of a data stream, like a "table" in a database, where each key has a single value (the most recent one). | Perfect for operations that require knowledge of the current state (e.g., joins, aggregations).
+State Store | Local storage (e.g., RocksDB) that allows the application to maintain and query state. This state is fault-tolerant, being replicated in a Kafka topic. | Enables stateful operations such as aggregations and time windows.
+Time | Support for different time concepts: event-time (when the event occurred), processing-time (when it is processed), and ingestion-time (when it arrives at Kafka). | Essential for time-based processing (e.g., windows) with precision.
+Processing Guarantees | Offers exactly-once semantics, ensuring that each record is processed only once, even in case of failures. | Consistency and reliability of results, essential for critical use cases.
 
 
 
