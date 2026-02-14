@@ -38,6 +38,16 @@ It is important to distinguish Kafka Streams from standard Apache Kafka producer
 
 <p align="justify"> Building and deploying a Kafka Streams application securely means going beyond processing logic and incorporating security measures to protect the data and the pipeline itself. A secure deployment ensures the confidentiality (data unreadable to interceptors), integrity (data not altered during transit), and authenticity (only authorized applications communicate) of the entire system.</p>
 
+Security is applied in three main layers, which work in an integrated way:
+
+- **Encryption in Transit:** Protects data while it travels between your Kafka Streams application and the Kafka brokers.
+
+- **Authentication:** Verifies the identity of your client application to the Kafka cluster.
+
+- **Authorization:** Defines the specific operations (read, write, create topics) that your authenticated application is permitted to perform.
+
+The diagram below illustrates how these layers relate in a secure Kafka Streams application:
+
 
 # Fault-tolerant Applications for Real-time Filtering
 
