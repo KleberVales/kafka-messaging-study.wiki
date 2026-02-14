@@ -5,9 +5,9 @@ You can think of Kafka as the messaging system (the highway that transports the 
 
 The table below summarizes the main features and components of Kafka Streams:
 
-Componente/Conceito | Descrição | Benefício/Função
+Component/Concept | Description | Benefit/Function
 -- | -- | --
-Biblioteca Cliente (Client Library) | É uma biblioteca Java/Scala que se integra diretamente na sua aplicação. | Simplicidade de implementação; não requer um cluster de processamento separado.
+Client Library | It's a Java/Scala library that integrates directly into your application. | Simple implementation; does not require a separate processing cluster.
 Topologia de Processamento (Processing Topology) | É um grafo que define a lógica de processamento, composto por processadores (nós) ligados por streams (arestas). | Abstração lógica do fluxo de dados; permite operações complexas.
 Processador de Fonte (Source Processor) | Um processador especial que consome dados diretamente de um ou mais tópicos Kafka. | Ponto de entrada dos dados na topologia.
 Processador de Sumidouro (Sink Processor) | Um processador especial que envia os dados processados para um tópico Kafka específico. | Ponto de saída dos dados processados.
