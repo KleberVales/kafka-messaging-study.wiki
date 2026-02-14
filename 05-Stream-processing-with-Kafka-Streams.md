@@ -10,8 +10,8 @@ Component/Concept | Description | Benefit/Function
 Client Library | It's a Java/Scala library that integrates directly into your application. | Simple implementation; does not require a separate processing cluster.
 Processing Topology | It is a graph that defines the processing logic, composed of processors (nodes) connected by streams (edges). | Logical abstraction of the data flow; allows complex operations.
 Source Processor | A special processor that consumes data directly from one or more Kafka topics. | Data entry point into the topology.
-Processador de Sumidouro (Sink Processor) | Um processador especial que envia os dados processados para um tópico Kafka específico. | Ponto de saída dos dados processados.
-KStream | Representa um fluxo de registos (records) de dados em movimento, um "rio" de eventos. Cada registo é um par chave-valor imutável. | Ideal para processar cada evento individualmente (ex: filtragem, transformação).
+Sink Processor | A special processor that sends processed data to a specific Kafka topic. | Exit point for processed data.
+KStream | Represents a stream of moving data records, a "river" of events. Each record is an immutable key-value pair. | Ideal for processing each event individually (e.g., filtering, transformation).
 KTable | Representa o estado atual de um fluxo de dados, como uma "tabela" de uma base de dados, onde cada chave tem um único valor (o mais recente). | Perfeito para operações que exigem conhecimento do estado atual (ex: junções, agregações).
 State Store (Loja de Estado) | Armazenamento local (ex: RocksDB) que permite à aplicação manter e consultar estado. Este estado é tolerante a falhas, sendo replicado num tópico Kafka. | Habilita operações com estado, como agregações e janelas temporais.
 Tempo (Time) | Suporte a diferentes conceitos de tempo: event-time (quando o evento ocorreu), processing-time (quando é processado) e ingestion-time (quando chega ao Kafka). | Essencial para processamento baseado em tempo (ex: janelas) com precisão.
