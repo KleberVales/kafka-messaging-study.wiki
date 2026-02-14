@@ -236,8 +236,99 @@ Imagine you have a stream of sales transactions:
 An aggregation would answer questions like:
 
 - "What is the total revenue per store?" → Store A: 35, Store B: 15
-
 - "How many transactions per store?" → Store A: 2, Store B: 1
+
+### The Three Pillars of Aggregation
+
+Every aggregation in Kafka Streams is defined by three things:
+
+- **Grouping:** How do you organize the data? (By store_id, by user_id, etc.)
+- **State:** How do you remember the current result? (The running total, the count so far)
+- **Time:** When do you consider the aggregation complete? (Tumbling window, hopping window, etc.)
+
+### 1. Grouping: The Foundation
+
+Before you can aggregate, you must group the data. This ensures that all records that belong together (e.g., all transactions for Store A) are processed by the same instance.
+
+```java
+// Group a stream of transactions by the store ID
+KGroupedStream<String, Transaction> groupedByStore = 
+    transactionsStream.groupBy((key, transaction) -> transaction.getStoreId());
+```
+
+### 2. Types of Aggregations
+
+Kafka Streams provides three main aggregation operations:
+
+**A. count() - The simplest**
+
+Counts the number of records per key.
+
+Use Case: How many clicks per user?
+```java
+KTable<String, Long> clickCounts = clicksByUser.count();
+```
+
+**B. reduce() - Combine values (same type)**
+
+Combines two values of the same type to produce a new value of the same type.
+
+Use Case: Keep the highest transaction amount per user.
+```java
+KTable<String, Transaction> highestTransaction = userTransactions.reduce(
+    (transaction1, transaction2) -> 
+        transaction1.getAmount() > transaction2.getAmount() ? transaction1 : transaction2
+);
+```
+
+**C. aggregate() - The most flexible**
+
+Combines values and allows the result to be a different type than the input.
+
+Use Case: Calculate running average (needs both sum and count).
+```java
+// Initialize with an object that holds sum and count
+Initializer<Average> averageInitializer = () -> new Average();
+
+// Add each transaction to the running average
+Aggregator<String, Transaction, Average> averageAggregator = 
+    (key, transaction, average) -> average.add(transaction.getAmount());
+
+KTable<String, Average> averagePerStore = 
+    storeTransactions.aggregate(averageInitializer, averageAggregator);
+```
+
+### 3. Time Windows: Aggregating Over Time
+
+Without time boundaries, aggregations would grow forever. Windowing allows you to group records that occur within a specific time frame.
+
+**A. Tumbling Windows (Fixed, non-overlapping)**
+
+Think of it as chopping time into equal-sized, non-overlapping segments.
+
+- Example: Total sales per hour.
+    - 09:00-10:00: $500
+    - 10:00-11:00: $750
+    - 11:00-12:00: $600
+
+```java
+
+// Count clicks in 5-minute tumbling windows
+KTable<Windowed<String>, Long> clickCounts = 
+    clicksByUser
+        .windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofMinutes(5)))
+        .count();
+```
+
+**B. Hopping Windows (Overlapping)**
+
+Windows that overlap. Useful for smooth, moving metrics.
+
+- Example: 5-minute window that updates every 1 minute.
+   - 09:00-09:05: $500
+   - 09:01-09:06: $525
+   - 09:02-09:07: $550
+
 
 
 # Joins
