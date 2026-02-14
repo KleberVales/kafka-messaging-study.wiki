@@ -48,6 +48,14 @@ Security is applied in three main layers, which work in an integrated way:
 
 The diagram below illustrates how these layers relate in a secure Kafka Streams application:
 
+### 1. Cryptography in Transit and Mutual Authentication (TLS/SSL)
+
+The first step towards secure communication is establishing an encrypted and authenticated channel between the client (Kafka Streams) and the server (Kafka brokers). This is typically done using the TLS/SSL protocol.
+
+- **How it works:** The Kafka Streams application and brokers exchange digital certificates to establish a secure connection. In addition to encrypting data, this process can authenticate both parties (mutual authentication or mTLS), ensuring that the client is who they claim to be.
+
+- **Practical Configuration:** To enable SSL encryption and client authentication, you need to configure the Kafka Streams application with a set of specific properties that point to the keystore and truststore files.
+
 
 # Fault-tolerant Applications for Real-time Filtering
 
