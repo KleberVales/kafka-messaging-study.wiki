@@ -219,8 +219,25 @@ The Solution (Pattern):
 Alternatively, you can use Interactive Queries combined with a separate "lookup" service, but the principle remains: never let your stream processing depend on synchronous network calls to external systems.
 
 
-
 # Aggregation
+
+Aggregation is the process of taking multiple input records and combining them to produce a single output record based on a specific key and time window. It is the foundation of real-time analytics in Kafka Streams.
+
+If Enrichment is about adding context horizontally (more columns/fields), Aggregation is about summarizing data vertically (reducing many rows into one).
+
+### The Core Concept
+
+Imagine you have a stream of sales transactions:
+
+{ "store_id": "A", "amount": 10 }\
+{ "store_id": "A", "amount": 25 }\
+{ "store_id": "B", "amount": 15 }
+
+An aggregation would answer questions like:
+
+- "What is the total revenue per store?" → Store A: 35, Store B: 15
+
+- "How many transactions per store?" → Store A: 2, Store B: 1
 
 
 # Joins
