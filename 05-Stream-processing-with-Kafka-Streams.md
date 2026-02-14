@@ -333,6 +333,103 @@ Windows that overlap. Useful for smooth, moving metrics.
 
 # Joins
 
+Joins are the mechanism in Kafka Streams that allows you to combine two streams of events—or a stream with a static table—based on a common key. This is how you bring related data together in real time.
+
+If you think of Kafka Streams as a real-time database, Joins are the equivalent of SQL JOIN operations, but applied to continuously flowing data.
+
+### The Core Concept
+
+In a relational database, you join two tables to combine rows. In Kafka Streams, you join two infinite, never-ending streams (or a stream and a table) to combine events as they arrive.
+
+The challenge? Since streams are infinite, the join must happen within a context—usually a time constraint (a window) or against a snapshot of state (a table).
+
+### The Three Types of Joins in Kafka Streams
+
+Kafka Streams provides three primary join patterns, each serving a different purpose.
+
+**1. Stream-Table Join (KStream ⨝ KTable) - Enrichment**
+
+This is the most common and practical join. It's the backbone of Enrichment (which we discussed earlier).
+
+- **The Concept:** You join a fast-moving stream of events against a slowly changing reference dataset (a table). For each event in the stream, Kafka Streams performs a point lookup in the table to fetch the corresponding data.
+- **The Mechanism:** The table (KTable) is fully stored in a local RocksDB state store. The join happens locally, synchronously, with no network calls.
+- **Output:** A new stream (KStream) where each record is the original event plus the fields from the table.
+
+Example: Enriching clicks with user profiles
+
+```java
+KStream<String, Click> clicks = builder.stream("clicks");
+KTable<String, UserProfile> users = builder.table("users");
+
+KStream<String, EnrichedClick> enriched = clicks.join(
+    users,
+    (click, user) -> new EnrichedClick(click, user.getCountry(), user.getAge())
+);
+```
+- Key Requirement: Both streams must have the same key (e.g., user_id).
+- Fault Tolerance: The users table is backed by a changelog topic. If the app crashes, the table is rebuilt.
+
+**2. Stream-Stream Join (KStream ⨝ KStream) - Correlation**
+
+This join combines two streams of events. This is inherently time-sensitive because events from one stream might arrive before or after the related event from the other stream.
+
+- **The Concept:** You want to correlate events from two different sources that are related to the same entity (key). For example, join "order placed" events with "payment received" events.
+- **The Mechanism:** Because streams are infinite, you must define a window. Kafka Streams stores events from both sides in state stores for the duration of the window. When a new event arrives, it checks the other stream's state store for matching events within the window.
+- **Output:** A new stream representing the matched pairs.
+
+Example: Joining orders with payments within 1 hour
+
+```java
+KStream<String, Order> orders = builder.stream("orders");
+KStream<String, Payment> payments = builder.stream("payments");
+
+// Define a join window of 1 hour
+Duration joinWindow = Duration.ofHours(1);
+
+KStream<String, OrderPayment> joined = orders.join(
+    payments,
+    (order, payment) -> new OrderPayment(order, payment),
+    JoinWindows.ofTimeDifferenceAndGrace(joinWindow, Duration.ofMinutes(5)),
+    StreamJoined.with(Serdes.String(), orderSerde, paymentSerde)
+);
+```
+
+- Key Requirement: Both streams share the same key (e.g., order_id).
+- State: This is stateful. It stores records from both sides in local RocksDB for the window duration.
+- Fault Tolerance: The state stores for both sides are backed by changelog topics.
+
+**3. Table-Table Join (KTable ⨝ KTable) - Materialized View**
+
+This join combines two update streams (changelogs) to create a new, materialized view.
+
+- The Concept: You have two tables (e.g., "current user addresses" and "current user loyalty tier"). You want to create a combined table that always reflects the latest state of both.
+- The Mechanism: Kafka Streams maintains local state stores for both tables. When either table is updated, the join is recomputed, and the result is emitted as an update to the resulting KTable.
+- Output: A new KTable that represents the current state of the combined data.
+
+Example: Combining user addresses with user loyalty tiers
+
+```java
+KTable<String, Address> addresses = builder.table("user-addresses");
+KTable<String, LoyaltyTier> tiers = builder.table("user-loyalty");
+
+KTable<String, UserProfile> userProfiles = addresses.join(
+    tiers,
+    (address, tier) -> new UserProfile(address, tier)
+);
+```
+
+### Join Types: Inner, Left, and Outer
+
+Just like SQL, Kafka Streams supports different join semantics:
+
+Join Type | KStream-KStream | KStream-KTable | KTable-KTable
+-- | -- | -- | --
+INNER JOIN | Emits when a matching record is found on both sides within the window. | Emits only if the key exists in the table. | Emits when both sides have a non-null value.
+LEFT JOIN | Emits all records from the left stream, with null on the right if no match. | Emits the stream record even if the key doesn't exist in the table (value = null). | Emits when left side is updated, with null if right is null.
+OUTER JOIN | Emits when a match is found, or when a window closes with unmatched records from either side. | Not supported. | Emits when either side is updated.
+
+
+
 
 # Windowed Operations
 
