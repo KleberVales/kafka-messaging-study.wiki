@@ -81,6 +81,60 @@ Building and deploying a secure Kafka Streams application is a three-step proces
 
 # Fault-tolerant Applications for Real-time Filtering
 
+At its simplest, real-time filtering means consuming a stream of events and deciding, based on some criteria, whether to keep an event (send it to an output topic) or discard it.
+
+A fault-tolerant version of this means that if your application crashes, restarts, or if there is a network issue, you will not lose data, and you will not process the same data twice. The application should resume filtering exactly where it left off.
+
+### 1. The Challenge: Stateful vs. Stateless Filtering
+
+Not all filtering is the same. The level of complexity for fault tolerance depends on whether the filter needs memory.
+
+- Stateless Filtering (Easy):
+
+    - Example: "Filter out all transactions under $100."
+
+    - Why it's easy: The application doesn't need to remember anything from one message to the next. If it crashes and restarts, it just starts reading new messages.
+
+    - Fault Tolerance: Relies mainly on Kafka's consumer offsets (saving its place in the log).
+
+- Stateful Filtering (Harder - Requires True Fault Tolerance):
+
+    - Example: "Only allow a user to make 5 transactions per hour. Block the 6th one." or "Filter out duplicate events based on an ID."
+
+    - Why it's hard: The application must remember how many transactions a user has already made in the past to decide if the current transaction should be allowed. This memory is called State.
+
+    - Fault Tolerance: If the application crashes, it cannot lose that memory (the count per user), or it will incorrectly allow transactions that should be blocked.
+
+### 2. How Kafka Streams Enables Fault-Tolerant Filtering
+
+Kafka Streams is the ideal tool for this because it bakes fault tolerance into its DNA, especially for stateful operations. Here is how the architecture works for a fault-tolerant filter:
+
+**A. The Local State Store (RocksDB)**
+
+When you write a filter that needs to remember past events (like a deduplication filter), Kafka Streams stores that data in a Local State Store (usually an embedded RocksDB database inside your application).
+
+- Scenario: To filter duplicates, the State Store keeps a list of "Event IDs" it has already seen.
+
+- The Risk: If this data is only stored locally on the machine running the app, and that machine dies, the memory is lost.
+
+**B. The Changelog Topic (The Kafka Backup)**
+
+This is the magic of fault tolerance. For every stateful operation, Kafka Streams automatically creates a separate, internal Kafka topic called a Changelog Topic.
+
+- How it works: Every time the application updates its local state (e.g., adds a new "Event ID" to the store), it writes that change to the Changelog topic in Kafka.
+
+- The Result: The application's memory is backed up in Kafka. The local RocksDB is just a fast "cache" of the truth, but the truth is durable in the Changelog topic.
+
+**C. The Recovery Process (Failover)**
+
+If the application instance crashes:
+
+- Restart / Reassignment: Kafka detects the failure. The application (or a new instance) restarts, or the work is reassigned to another running instance.
+
+- Restore from Changelog: The new instance reads the Changelog topic to rebuild the exact state it needs.
+
+- Resume Processing: Once the state is restored, the application resumes filtering from the exact offset where the crash happened.
+
 
 # Transformation
 
