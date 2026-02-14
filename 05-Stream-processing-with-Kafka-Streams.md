@@ -66,6 +66,18 @@ After the application is authenticated, the Kafka cluster uses ACLs (Access Cont
 
 The fundamental security principle is the principle of least privilege: grant the application only the permissions strictly necessary to function.
 
+### Resumo para Levar no Projeto
+
+Summary to Take with You to the Project
+
+Construir e implantar uma aplicação Kafka Streams segura é um processo em três passos:
+
+- **Configurar o Cliente** com as propriedades de segurança (SSL, SASL) para estabelecer uma ligação criptografada e autenticada .
+
+- **Configurar o Cluster** com as ACLs mínimas necessárias para que o application.id da sua aplicação possa operar (ler inputs, escrever outputs, gerir os seus tópicos internos) .
+
+- **Assegurar o Ambiente de Execução**, protegendo as credenciais e garantindo que os artefactos de segurança (certificados) estão disponíveis de forma segura para a aplicação .
+
 
 # Fault-tolerant Applications for Real-time Filtering
 
