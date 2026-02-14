@@ -8,7 +8,7 @@ The table below summarizes the main features and components of Kafka Streams:
 Component/Concept | Description | Benefit/Function
 -- | -- | --
 Client Library | It's a Java/Scala library that integrates directly into your application. | Simple implementation; does not require a separate processing cluster.
-Topologia de Processamento (Processing Topology) | É um grafo que define a lógica de processamento, composto por processadores (nós) ligados por streams (arestas). | Abstração lógica do fluxo de dados; permite operações complexas.
+Processing Topology | It is a graph that defines the processing logic, composed of processors (nodes) connected by streams (edges). | Logical abstraction of the data flow; allows complex operations.
 Processador de Fonte (Source Processor) | Um processador especial que consome dados diretamente de um ou mais tópicos Kafka. | Ponto de entrada dos dados na topologia.
 Processador de Sumidouro (Sink Processor) | Um processador especial que envia os dados processados para um tópico Kafka específico. | Ponto de saída dos dados processados.
 KStream | Representa um fluxo de registos (records) de dados em movimento, um "rio" de eventos. Cada registo é um par chave-valor imutável. | Ideal para processar cada evento individualmente (ex: filtragem, transformação).
