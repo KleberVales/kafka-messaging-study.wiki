@@ -4,6 +4,8 @@
 
 <p align="justify">If you already work with Kafka Streams, you'll notice that Flink SQL seeks to solve similar problems (stream processing), but through a declarative approach (using SQL) instead of an imperative one (writing code in Java/Scala as in Kafka Streams).<p/>
 
+<p align="justify">Flink SQL is a relational API provided by Apache Flink for processing unlimited (streams) and limited (batches) data. Its key advantage is that it allows you to build complex processing pipelines without writing a single line of Java or Scala code, using only standard SQL queries.<p/>
+
 
 
 
