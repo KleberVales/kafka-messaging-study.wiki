@@ -433,3 +433,62 @@ OUTER JOIN | Emits when a match is found, or when a window closes with unmatched
 
 # Windowed Operations
 
+Windowed Operations are the mechanism in Kafka Streams that allow you to subdivide an infinite, never-ending stream of data into finite chunks for processing. Since streams are unbounded, you need a way to define boundaries—windows—to perform meaningful aggregations, joins, or analyses over time.
+
+If Aggregations answer "what is the total?", Windowed Operations answer "what was the total in the last 5 minutes?".
+
+### The Core Concept
+
+Imagine you have a stream of temperature readings from sensors. Without windows, you could calculate the overall average temperature since the beginning of time (which becomes less useful over time). With windows, you can calculate:
+
+- The average temperature every 10 minutes.
+- The maximum temperature in the last hour, updated every minute.
+- The total rainfall per day.
+
+Windows transform an infinite stream into a series of finite, manageable chunks based on time.
+
+### The Three Dimensions of Windowing
+
+Every window in Kafka Streams is defined by three key characteristics:
+
+- Size: How long is the window? (e.g., 5 minutes, 1 hour, 1 day)
+- Advance (or Hop): How often does the window start? (e.g., every minute, every hour)
+- Grace Period: How long do you wait for late-arriving data after the window ends?
+
+### Types of Windows in Kafka Streams
+
+Kafka Streams provides four types of windows, each designed for different use cases.
+
+**1. Tumbling Windows (Fixed, Non-Overlapping)**
+
+These are the simplest windows. Time is divided into fixed-size, contiguous, non-overlapping intervals.
+
+- Characteristics:
+    - Size = Advance (e.g., a 5-minute window that starts every 5 minutes).
+    - Every record belongs to exactly one window.
+- Use Case: Daily sales totals, hourly metrics, 5-minute system stats.
+
+Visual Representation:
+```text
+Time →  09:00   09:05   09:10   09:15
+        [======][======][======][======]
+Window 1: 09:00-09:05
+Window 2: 09:05-09:10
+Window 3: 09:10-09:15
+```
+
+Code Example:
+```java
+// Count clicks in 5-minute tumbling windows
+KTable<Windowed<String>, Long> clickCounts = 
+    clicksByUser
+        .windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofMinutes(5)))
+        .count();
+```
+
+
+
+
+
+
+
