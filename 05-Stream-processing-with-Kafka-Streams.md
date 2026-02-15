@@ -486,6 +486,100 @@ KTable<Windowed<String>, Long> clickCounts =
         .count();
 ```
 
+**2. Hopping Windows (Overlapping)**
+
+These windows have a fixed size, but they "hop" forward by a smaller interval, creating overlap. Records can belong to multiple windows.
+
+- Characteristics:
+    - Size > Advance (e.g., a 15-minute window that advances every 5 minutes).
+    - Creates smoother, more frequent updates.
+- Use Case: Moving averages, real-time dashboards that need frequent updates.
+
+Visual Representation:
+```text
+Time →  09:00   09:05   09:10   09:15   09:20
+Window 1: [========================]
+Window 2:         [========================]
+Window 3:                 [========================]
+```
+
+A record at 09:07 belongs to both Window 1 and Window 2.
+
+Code Example:
+
+```java
+// 15-minute windows, updated every 5 minutes
+KTable<Windowed<String>, Long> clickCounts = 
+    clicksByUser
+        .windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofMinutes(15))
+            .advanceBy(Duration.ofMinutes(5)))
+        .count();
+```
+
+**3. Sliding Windows (For Stream-Stream Joins)**
+
+This is a special type of window used exclusively for joining two streams. It defines the maximum time difference between two events that should be considered a match.
+
+- Characteristics:
+    - Not used for aggregations like count() or aggregate().
+    - Used only in KStream-KStream joins.
+    - Defines a "before-and-after" boundary around each event.
+- Use Case: Joining an order event with a payment event that occurred within +/- 5 minutes.
+
+Visual Representation:
+
+For an event at time T, the sliding window includes events from other streams that occur between T - 5 minutes and T + 5 minutes.
+
+Code Example:
+```text
+// Join orders and payments that occur within 10 minutes of each other
+Duration windowSize = Duration.ofMinutes(10);
+Duration gracePeriod = Duration.ofMinutes(5);
+
+KStream<String, OrderPayment> joined = orders.join(
+    payments,
+    (order, payment) -> new OrderPayment(order, payment),
+    JoinWindows.ofTimeDifferenceAndGrace(windowSize, gracePeriod),
+    StreamJoined.with(Serdes.String(), orderSerde, paymentSerde)
+);
+```
+
+**4. Session Windows (Dynamically Sized)**
+
+Unlike the previous windows which are based on fixed time intervals, Session Windows are based on periods of activity followed by inactivity. They capture a burst of events from the same key.
+
+- Characteristics:
+    - No fixed size. Windows start with the first event and end after a period of inactivity (the "session gap").
+    - Different keys have different window boundaries based on their own activity patterns.
+- Use Case: User sessions on a website, IoT device activity periods, phone call durations.
+
+Visual Representation:
+
+For a specific user:
+```text
+Events:  09:00   09:02   09:05               09:30   09:32
+         [=======Session 1=======]          [==Session 2==]
+         Gap > 5 minutes                    Gap > 5 minutes
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
