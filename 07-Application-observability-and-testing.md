@@ -22,5 +22,9 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 
 ### End-to-End Testing
 
-# Monitoring from a Developer Perspective and Validating Performance
+# Monitoring from a Developer Perspective 
+
+<p align="justify">O monitoramento pela ótica do desenvolvedor não é apenas acompanhar detalhes de infraestrutura (CPU, memória, rede), mas sim garantir que o comportamento da aplicação esteja alinhado com os requisitos de negócio e que os problemas possam ser detectados e resolvidos rapidamente.<p/>
+
+# Validating Performance
 
