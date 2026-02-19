@@ -60,3 +60,5 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 
 # Validating Performance
 
+<p align="justify">Performance validation is the process of verifying whether a system, application, or employee actually delivers the expected results according to previously defined requirements. It goes beyond measuring metrics: it's about confirming whether the observed performance is valid, reliable, and aligned with business or technical objectives.<p/>
+
