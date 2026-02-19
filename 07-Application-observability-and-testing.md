@@ -24,7 +24,39 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 
 # Monitoring from a Developer Perspective 
 
-<p align="justify">O monitoramento pela ótica do desenvolvedor não é apenas acompanhar detalhes de infraestrutura (CPU, memória, rede), mas sim garantir que o comportamento da aplicação esteja alinhado com os requisitos de negócio e que os problemas possam ser detectados e resolvidos rapidamente.<p/>
+<p align="justify">Monitoring, from a developer's perspective, is not just about tracking infrastructure metrics (CPU, memory, network), but about ensuring that the application's behavior is aligned with business requirements and that problems can be detected and resolved quickly.<p/>
+
+### Key points of attention
+
+**Application observability**
+
+- Collection of structured logs and tracing to understand execution flows.
+- Performance metrics (latency, throughput, errors) directly linked to the code.
+- Use of tools such as OpenTelemetry to standardize data collection.
+
+**User-oriented monitoring**
+
+- Focus on metrics that reflect the customer experience (response time, service availability).
+- Alerts configured to detect degradations before they impact the end user.
+
+**Integration with the development cycle**
+
+- Continuous monitoring from test environments to production.
+- Rapid feedback for developers to fix bugs or bottlenecks.
+- Automated alerts and dashboards integrated into the CI/CD workflow.
+
+**DevOps Culture**
+
+- Developers actively participate in defining metrics and alerts.
+- Monitoring is not the sole responsibility of the operations team; it is shared.
+- Tools such as Prometheus, Grafana, Datadog, or Elastic Stack are common in this context.
+
+**Benefits**
+
+- Early problem detection: bugs and logic flaws can be identified in real time.
+- Continuous improvement: metrics help guide code and architecture optimizations.
+- Increased reliability: applications become more resilient and predictable.
+- End-to-end visibility: from code to user experience.
 
 # Validating Performance
 
