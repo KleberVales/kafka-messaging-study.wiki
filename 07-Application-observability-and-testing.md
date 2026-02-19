@@ -62,3 +62,30 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 
 <p align="justify">Performance validation is the process of verifying whether a system, application, or employee actually delivers the expected results according to previously defined requirements. It goes beyond measuring metrics: it's about confirming whether the observed performance is valid, reliable, and aligned with business or technical objectives.<p/>
 
+**Perspectiva Organizacional**
+
+- Recursos Humanos: usada para avaliar colaboradores, identificando pontos fortes, necessidades de treinamento e oportunidades de crescimento.
+- Institucional: aplicada em órgãos públicos ou empresas para validar se metas e indicadores de desempenho estão sendo atingidos de forma consistente.
+
+**Technical Perspective (Software and Systems Development)**
+
+- Load and stress testing: validating whether the application supports the expected volume of users and transactions.
+- Benchmarking: comparing performance with market standards or previous versions.
+- Key metrics: latency, throughput, resource consumption, error rate.
+- Continuous validation: integration with CI/CD pipelines to ensure that each new version maintains or improves performance.
+
+**Common Steps**
+
+- Defining criteria – establishing acceptable metrics and limits.
+- Data collection – monitoring logs, metrics, and user feedback.
+- Comparative analysis – verifying if the results meet the requirements.
+- Adjustments and optimization – correcting bottlenecks or identified flaws.
+- Revalidation – repeating the process to confirm improvements.
+
+**Benefits**
+
+- Reliability: ensures that the system or employee is capable of delivering what is expected.
+- Efficiency: avoids wasting resources and time.
+- Quality: ensures that performance does not compromise the user experience or the organization's objectives.
+- Continuous improvement: creates a data-driven improvement culture.
+
