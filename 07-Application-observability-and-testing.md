@@ -17,17 +17,17 @@ Key features
 - **Structure:** Logs should be clear and, preferably, structured (e.g., JSON) to facilitate automated analysis.
 - **Correlations:** Use of correlation IDs or trace IDs to link logs from different services in distributed systems.
 - **Log levels:**
-    - DEBUG: informações detalhadas para desenvolvimento.
-    - INFO: eventos normais de operação.
-    - WARN: situações anômalas que não interrompem o sistema.
-    - ERROR: falhas que precisam de atenção.
-    - FATAL: erros críticos que podem derrubar o sistema.
+    - DEBUG: detailed information for development.
+    - INFO: normal operating events.
+    - WARN: anomalous situations that do not interrupt the system.
+    - ERROR: failures that require attention.
+    - FATAL: critical errors that can crash the system.
 
-Papel no Observability
+Role in Observability
 
-- **Complementa métricas e traces:** Enquanto métricas mostram tendências e traces revelam fluxos de execução, os logs trazem detalhes granulares.
-- **Resolução de problemas:** Permite entender o “porquê” de um comportamento inesperado.
-- **Automação:** Logs estruturados podem ser consumidos por sistemas de monitoramento e alertas.
+- **Complements metrics and traces:** While metrics show trends and traces reveal execution flows, logs provide granular details.
+- **Troubleshooting:** Allows understanding the "why" of unexpected behavior.
+- **Automation:** Structured logs can be consumed by monitoring and alerting systems.
 
 
 
@@ -36,33 +36,59 @@ Papel no Observability
 
 Metrics are another of the three pillars of observability (along with logs and traces). They represent aggregated numerical values ​​that describe the behavior of a system or application over time.
 
-O que são Metrics
+What are Metrics?
 
-- **Valores quantitativos:** números que refletem desempenho, uso de recursos ou estado da aplicação.
-- **Agregação temporal:** coletados em intervalos regulares e armazenados para análise histórica.
-- **Monitoramento contínuo:** permitem acompanhar tendências e detectar anomalias.
+- **Quantitative values:** numbers that reflect performance, resource usage, or application status.
+- **Temporal aggregation:** collected at regular intervals and stored for historical analysis.
+- **Continuous monitoring:** allows you to track trends and detect anomalies.
 
-Exemplos de métricas
+Examples of metrics
 
-- **Infraestrutura:** CPU, memória, disco, latência de rede.
-- **Aplicação:** tempo de resposta de requisições, taxa de erros, throughput de mensagens.
-- **Kafka/Streaming:** número de mensagens produzidas/consumidas por segundo, lag de consumidores, tempo de serialização.
-- **Correlação com logs e traces:** métricas indicam que algo está errado, e logs/traces ajudam a explicar o motivo.
+- **Infrastructure:** CPU, memory, disk, network latency.
+- **Application:** request response time, error rate, message throughput.
+- **Kafka/Streaming:** number of messages produced/consumed per second, consumer lag, serialization time.
+- **Correlation with logs and traces:** metrics indicate that something is wrong, and logs/traces help explain why.
 
-Papel no Observability
+Role in Observability
 
-- **Visão macro:** mostram o “estado geral” do sistema, diferente dos logs que trazem detalhes pontuais.
-- **automáticos:** thresholds configurados disparam notificações quando métricas ultrapassam limites.
-- **Análise de tendências:** ajudam a prever problemas futuros (ex.: aumento gradual de latência).
+- **Macro view:** shows the "overall state" of the system, unlike logs that provide specific details.
+- **Automatic:** configured thresholds trigger notifications when metrics exceed limits.
+- **Trend analysis:** helps predict future problems (e.g., gradual increase in latency).
+
+Common Tools
+
+- **Prometheus:** collects and stores metrics.
+- **Grafana:** visualization in dashboards.
+- **Datadog / New Relic:** complete observability solutions.
+
+### Tracing
+
+<p align="justify">Tracing is the third pillar of observability (along with logs and metrics). It allows you to track the execution flow of a request or transaction through different components of a distributed system.</p>
+
+What is Tracing?
+
+- **End-to-end tracing:** shows how a request travels through multiple services, databases, and queues.
+- **Temporal granularity:** records the time spent at each stage, helping to identify bottlenecks.
+- **Correlation between services:** each request receives a unique identifier (trace ID), allowing related events to be linked in different systems.
+
+Main Components
+
+- **Trace:** Represents the complete path of a request.
+- **Span:** Each operation within the trace (e.g., API call, database query).
+- **Context:** Metadata that allows correlating spans and reconstructing the flow.
+
+Role in Observability
+
+- **Performance diagnostics:** identifies where time is being spent and which services are slow.
+- **Fault detection:** shows at what point in the chain the error occurred.
+- **Optimization:** helps developers improve the efficiency of calls between services.
+- **Complement to logs and metrics:** while metrics show trends and logs provide details, tracing reveals the exact path of the request.
 
 Ferramentas comuns
 
-- **Prometheus:** coleta e armazena métricas.
-- **Grafana:** visualização em dashboards.
-- **Datadog / New Relic:** soluções completas de observabilidade.
-
-
-### Tracing
+- **Jaeger e Zipkin:** soluções populares de tracing distribuído.
+- **OpenTelemetry:** padrão aberto para coleta de traces, métricas e logs.
+- **Datadog / New Relic:** plataformas de observabilidade que integram tracing com dashboards.
 
 # Application Testing (Kafka)
 
