@@ -10,13 +10,13 @@
 
 The operation of Flink SQL can be summarized in four main steps:
 
-- Define the Sources: You declare where the data comes from (e.g., a Kafka topic, a CSV file, a database) using the CREATE TABLE command.
+- **Define the Sources:** You declare where the data comes from (e.g., a Kafka topic, a CSV file, a database) using the CREATE TABLE command.
 
-- Define the Sinks: You declare where the processed data should go (e.g., another Kafka topic, Elasticsearch, JDBC) also with CREATE TABLE.
+- **Define the Sinks:** You declare where the processed data should go (e.g., another Kafka topic, Elasticsearch, JDBC) also with CREATE TABLE.
 
-- Process with SQL: You write SQL queries (SELECT, JOIN, GROUP BY) to transform, filter, enrich, or aggregate the data in real time.
+- **Process with SQL:** You write SQL queries (SELECT, JOIN, GROUP BY) to transform, filter, enrich, or aggregate the data in real time.
 
-- Execute: Flink optimizes and executes your SQL as a distributed, fault-tolerant stream processing job.
+- **Execute:** Flink optimizes and executes your SQL as a distributed, fault-tolerant stream processing job.
 
 
 # Building real-time stream processing applications with SQL
@@ -47,11 +47,13 @@ FROM transactions
 WHERE amount > 1000 AND currency = 'EUR';
 ```
 
-Características no Flink:
+Features in Flink:
 
-- A filtragem é stateless (não mantém estado).
-- O resultado é um novo stream contínuo com apenas os eventos que passaram no filtro.
-- A consulta é executada em tempo real: cada evento é avaliado assim que chega.
+- Filtering is stateless (does not maintain state).
+
+- The result is a new continuous stream with only the events that passed the filter.
+
+- The query is executed in real time: each event is evaluated as soon as it arrives.
 
 
 # Transforming
@@ -234,11 +236,13 @@ GROUP BY
     CUMULATE(event_time, INTERVAL '1' HOUR, INTERVAL '1' DAY);
 ```
 
-Características das Janelas no Flink:
+Features of Windows in Flink:
 
-- Watermarks: O Flink usa watermarks para lidar com eventos atrasados.
-- Late Data: Você pode definir WITH (ALLOWED_LATENESS = ...) para aceitar dados atrasados.
-- Output: Cada janela gera uma linha de resultado quando fecha (ou quando é atualizada, no caso de hopping).
+- Watermarks: Flink uses watermarks to handle late events.
+
+- Late Data: You can set WITH (ALLOWED_LATENESS = ...) to accept late data.
+
+- Output: Each window generates a result row when it closes (or when it is updated, in the case of hopping).
 
 
 
