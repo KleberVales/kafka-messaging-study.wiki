@@ -6,16 +6,17 @@
 
 <p align="justify">Flink SQL is a relational API provided by Apache Flink for processing unlimited (streams) and limited (batches) data. Its key advantage is that it allows you to build complex processing pipelines without writing a single line of Java or Scala code, using only standard SQL queries.<p/>
 
-###  Como Funciona?
+### How Does it Work?
 
-O funcionamento do Flink SQL pode ser resumido em quatro etapas principais :
+The operation of Flink SQL can be summarized in four main steps:
 
-- Definir as Fontes (Sources): Você declara de onde os dados vêm (ex: um tópico Kafka, um arquivo CSV, um banco de dados) usando o comando CREATE TABLE.
-- Definir os Destinos (Sinks): Você declara para onde os dados processados devem ir (ex: outro tópico Kafka, Elasticsearch, JDBC) também com CREATE TABLE.
-- Processar com SQL: Você escreve consultas SQL (SELECT, JOIN, GROUP BY) para transformar, filtrar, enriquecer ou agregar os dados em tempo real.
-- Executar: O Flink otimiza e executa seu SQL como um job de processamento de stream distribuído e tolerante a falhas.
+- Define the Sources: You declare where the data comes from (e.g., a Kafka topic, a CSV file, a database) using the CREATE TABLE command.
 
+- Define the Sinks: You declare where the processed data should go (e.g., another Kafka topic, Elasticsearch, JDBC) also with CREATE TABLE.
 
+- Process with SQL: You write SQL queries (SELECT, JOIN, GROUP BY) to transform, filter, enrich, or aggregate the data in real time.
+
+- Execute: Flink optimizes and executes your SQL as a distributed, fault-tolerant stream processing job.
 
 
 # Building real-time stream processing applications with SQL
