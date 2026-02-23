@@ -78,12 +78,15 @@ FROM transactions
 WHERE transaction_id IS NOT NULL;                -- Limpeza: remover nulos
 ```
 
-Características no Flink:
+Features in Flink:
 
-- Stateless (processa evento a evento).
-- Suporta todas as funções SQL padrão (UPPER, LOWER, SUBSTRING, CONCAT, matemáticas, etc.).
-- Funções de tempo: YEAR(event_time), HOUR(event_time), etc.
-- Funções de JSON: Para dados semi-estruturados, o Flink oferece JSON_VALUE, JSON_QUERY.
+- Stateless (processes event by event).
+
+- Supports all standard SQL functions (UPPER, LOWER, SUBSTRING, CONCAT, mathematical functions, etc.).
+
+- Time functions: YEAR(event_time), HOUR(event_time), etc.
+
+- JSON functions: For semi-structured data, Flink offers JSON_VALUE and JSON_QUERY.
 
 # Aggregating
 
