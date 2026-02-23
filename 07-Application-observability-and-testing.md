@@ -34,6 +34,34 @@ Papel no Observability
 
 ### Metrics
 
+Metrics are another of the three pillars of observability (along with logs and traces). They represent aggregated numerical values ​​that describe the behavior of a system or application over time.
+
+O que são Metrics
+
+- **Valores quantitativos:** números que refletem desempenho, uso de recursos ou estado da aplicação.
+- **Agregação temporal:** coletados em intervalos regulares e armazenados para análise histórica.
+- **Monitoramento contínuo:** permitem acompanhar tendências e detectar anomalias.
+
+Exemplos de métricas
+
+- **Infraestrutura:** CPU, memória, disco, latência de rede.
+- **Aplicação:** tempo de resposta de requisições, taxa de erros, throughput de mensagens.
+- **Kafka/Streaming:** número de mensagens produzidas/consumidas por segundo, lag de consumidores, tempo de serialização.
+- **Correlação com logs e traces:** métricas indicam que algo está errado, e logs/traces ajudam a explicar o motivo.
+
+Papel no Observability
+
+- **Visão macro:** mostram o “estado geral” do sistema, diferente dos logs que trazem detalhes pontuais.
+- **automáticos:** thresholds configurados disparam notificações quando métricas ultrapassam limites.
+- **Análise de tendências:** ajudam a prever problemas futuros (ex.: aumento gradual de latência).
+
+Ferramentas comuns
+
+- **Prometheus:** coleta e armazena métricas.
+- **Grafana:** visualização em dashboards.
+- **Datadog / New Relic:** soluções completas de observabilidade.
+
+
 ### Tracing
 
 # Application Testing (Kafka)
