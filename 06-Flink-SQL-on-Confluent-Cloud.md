@@ -122,11 +122,13 @@ GROUP BY
     TUMBLE(event_time, INTERVAL '1' HOUR);  -- Define a janela
 ```
 
-Características no Flink:
+Features in Flink:
 
-- Stateful: Mantém os valores acumulados (somas, contagens) em estado interno.
-- Tolerante a falhas: O estado é checkpointado periodicamente.
-- Suporta: COUNT, SUM, AVG, MIN, MAX, DISTINCT.
+- **Stateful:** Maintains accumulated values ​​(sums, counts) in an internal state.
+
+- **Fault-tolerant:** The state is periodically checkpointed.
+
+- **Supports:** COUNT, SUM, AVG, MIN, MAX, DISTINCT.
 
 # Joining
 
@@ -167,11 +169,13 @@ JOIN customers c                         -- customers é uma KTable (dados de re
 ON t.user_id = c.user_id;
 ```
 
-Características no Flink:
+Features in Flink:
 
-- Stateful: Needs to store events on one side of the join until the corresponding event arrives.
-- Types: Supports INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN.
-- Reference tables: Can be read from Kafka (packed topics) or from databases via CDC.
+- **Stateful:** Needs to store events on one side of the join until the corresponding event arrives.
+
+- **Types:** Supports INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN.
+
+- **Reference tables:** Can be read from Kafka (packed topics) or from databases via CDC.
 
 # Windowed operations on streaming data
 
