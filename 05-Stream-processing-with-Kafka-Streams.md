@@ -1,4 +1,19 @@
-# Kafka Streams
+# 1. Kafka Streams
+# 2. Building and deploying secure
+# 3. Fault-tolerant Applications for Real-time Filtering
+# 4. Transformation
+# 5. Enrichment
+# 6. Aggregation
+# 7. Joins
+# 8. Windowed Operations
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+# 1. Kafka Streams
 
 Kafka Streams is a Java library for building real-time stream processing applications on top of Apache Kafka.
 You can think of Kafka as the messaging system (the highway that transports the data) and Kafka Streams as the processing application (the vehicles that transform the data along the way).
@@ -34,7 +49,7 @@ It is important to distinguish Kafka Streams from standard Apache Kafka producer
 - **Kafka Streams:** Builds on top of producers/consumers to provide a higher layer of abstraction. It automatically manages parallelism, state (fault-tolerant), and provides a rich DSL for expressing complex processing logic (joins, aggregations, windows) with few lines of code. All this works as an integrated library in your application, without the need for a dedicated processing cluster.
 
 
-# Building and deploying secure
+# 2. Building and deploying secure
 
 <p align="justify"> Building and deploying a Kafka Streams application securely means going beyond processing logic and incorporating security measures to protect the data and the pipeline itself. A secure deployment ensures the confidentiality (data unreadable to interceptors), integrity (data not altered during transit), and authenticity (only authorized applications communicate) of the entire system.</p>
 
@@ -79,7 +94,7 @@ Building and deploying a secure Kafka Streams application is a three-step proces
 - **Secure the Execution Environment**, protecting credentials and ensuring that security artifacts (certificates) are securely available to the application.
 
 
-# Fault-tolerant Applications for Real-time Filtering
+# 3. Fault-tolerant Applications for Real-time Filtering
 
 At its simplest, real-time filtering means consuming a stream of events and deciding, based on some criteria, whether to keep an event (send it to an output topic) or discard it.
 
@@ -136,7 +151,7 @@ If the application instance crashes:
 - Resume Processing: Once the state is restored, the application resumes filtering from the exact offset where the crash happened.
 
 
-# Transformation
+# 4. Transformation
 
 Transformation is one of the most powerful and fundamental concepts in Kafka Streams. If you understand this, you unlock the ability to reshape data in motion.
 
@@ -161,7 +176,7 @@ These are the daily drivers for most Kafka developers. They are defined in the K
 **A. map / mapValues (Changing the content)**
 
 
-# Enrichment
+# 5. Enrichment
 
 Enrichment is one of the most valuable patterns in stream processing. If Transformation is about changing the shape of data, Enrichment is specifically about adding context to data.
 
@@ -219,7 +234,7 @@ The Solution (Pattern):
 Alternatively, you can use Interactive Queries combined with a separate "lookup" service, but the principle remains: never let your stream processing depend on synchronous network calls to external systems.
 
 
-# Aggregation
+# 6. Aggregation
 
 Aggregation is the process of taking multiple input records and combining them to produce a single output record based on a specific key and time window. It is the foundation of real-time analytics in Kafka Streams.
 
@@ -331,7 +346,7 @@ Windows that overlap. Useful for smooth, moving metrics.
 
 
 
-# Joins
+# 7. Joins
 
 Joins are the mechanism in Kafka Streams that allows you to combine two streams of events—or a stream with a static table—based on a common key. This is how you bring related data together in real time.
 
@@ -429,9 +444,7 @@ LEFT JOIN | Emits all records from the left stream, with null on the right if 
 OUTER JOIN | Emits when a match is found, or when a window closes with unmatched records from either side. | Not supported. | Emits when either side is updated.
 
 
-
-
-# Windowed Operations
+# 8. Windowed Operations
 
 Windowed Operations are the mechanism in Kafka Streams that allow you to subdivide an infinite, never-ending stream of data into finite chunks for processing. Since streams are unbounded, you need a way to define boundaries—windows—to perform meaningful aggregations, joins, or analyses over time.
 
