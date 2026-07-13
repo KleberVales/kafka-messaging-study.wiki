@@ -1,4 +1,19 @@
-# What is Schema management and integration?
+# 1. What is Schema management and integration?
+
+# 2. Using Schema Registry
+
+# 3. Managing Schema Evolution
+
+# 4. Integrating with external systems via Kafka Connect
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+
+# 1. What is Schema management and integration?
 
 The schema is a data structure that applications produce and consume.
 
@@ -69,7 +84,7 @@ Example flow:
 This ensures both sides agree on structure.
 
 
-# Using Schema Registry
+# 2. Using Schema Registry
 
 <p align="justify">Schema Registry is external to and independent of Kafka brokers.\
 It operates as a separate application that provides a centralized repository for managing data schemas, which is essential for maintaining data consistency in Kafka-based systems.</p>
@@ -101,7 +116,7 @@ Schema Registry | Manages, stores, and serves schemas; ensures data format compa
 
 The schema ID is stored in the message payload header (not as full schema).
 
-# Managing Schema Evolution
+# 3. Managing Schema Evolution
 
 Schema evolution refers to how schemas change over time as business requirements evolve, while maintaining compatibility between producers and consumers. This is critical because in Kafka, producers and consumers are completely decoupled and can be updated independently.
 
@@ -141,7 +156,7 @@ NONE | No compatibility checks | Any change allowed (risky!)
 BACKWARD_TRANSITIVE | New schema compatible with all previous versions | Strictest: must work with Version 1, 2, 3, etc.
 
 
-# Integrating with external systems via Kafka Connect
+# 4. Integrating with external systems via Kafka Connect
 
 <p align="justify">Kafka Connect is a framework and runtime for building and running connectors that move data between Kafka and external systems at scale. Think of it as the "plumbing" that connects Kafka to the rest of your data infrastructure.<p/>
 
