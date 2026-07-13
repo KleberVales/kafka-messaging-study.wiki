@@ -1,8 +1,20 @@
-# topics
+# 1. topics
+# 2. Partitions in Kafka
+# 3. Producers in Kafka
+# 4. Consumers in Kafka
+# 5. Basic Event‑Stream Design
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+# 1. topics
 
 A cluster is a collection of multiple brokers; a broker is a Kafka server that stores data, receives messages from the producer, and delivers messages to the consumer. A **topic** is a logical structure created within the cluster; physically, it is divided into partitions.
 
-### Basic Commands (Kafka CLI):
+## 1.1 Basic Commands (Kafka CLI):
 
 ```bash
 
@@ -17,7 +29,7 @@ kafka-topics.sh --describe --topic meu_topico
 
 ```
 
-# Partitions in Kafka
+# 2. Partitions in Kafka
 
 Partitions are subdivisions of topics. Within a partition, messages have a guaranteed order.. Each topic can be divided into multiple partitions, which are:
 
@@ -27,7 +39,7 @@ Partitions are subdivisions of topics. Within a partition, messages have a guara
 
 - Stored in different brokers for distribution
 
-### Technical Specifications
+## 2.1 Technical Specifications
 
 - Data Structures
 
@@ -52,7 +64,7 @@ Each message has a unique offset within the partition.
 
 Each partition can be served by a different broker, allowing: Read parallelism (multiple consumers), Write parallelism (multiple producers)
 
-### Como Funciona a Distribuição
+## 2.2 Como Funciona a Distribuição
 
 **Producer → Partition**
 
@@ -81,11 +93,11 @@ Consumer B: Partition 2
 
 ```
 
-# Producers in Kafka
+# 3. Producers in Kafka
 
 Producers are applications/components responsible for publishing (writing) messages to Kafka topics. They are the data source in the Kafka ecosystem.
 
-### Main Function
+## 3.1 Main Function
 
 Send messages/logs to specific topics in the Kafka cluster.
 
@@ -97,7 +109,7 @@ producer.send(record);
 
 ```
 
-### Producer Architecture
+## 3.2 Producer Architecture
 
 **Internal Components:**
 
@@ -121,7 +133,7 @@ producer.send(record);
 
 - Asynchronous sending to the lead broker
 
-### Main Settings
+## 3.3 Main Settings
 
 **Required Settings**
 
@@ -167,11 +179,11 @@ props.put("request.timeout.ms", 30000);
 
 ```
 
-# Consumers in Kafka
+# 4. Consumers in Kafka
 
 Consumers are applications that read/process messages from Kafka topics. They are responsible for subscribing to topics, consuming messages, and keeping track of what has already been processed.
 
-### Main Function
+## 4.1 Main Function
 
 Read messages from Kafka threads, process them, and keep track of progress (offsets).
 
@@ -191,7 +203,7 @@ while (true) {
 
 ```
 
-### Consumer Architecture
+## 4.2 Consumer Architecture
 
 **Internal Components:**
 
@@ -248,7 +260,7 @@ Scenario 3: 1 consumer group com 4 consumers (1 fica ocioso)
 
 ```
 
-### Main Settings
+## 4.3 Main Settings
 
 - Required Settings
 
@@ -294,12 +306,12 @@ props.put("heartbeat.interval.ms", 3000);  // 3 seconds
 
 ```
 
-# Basic Event‑Stream Design
+# 5. Basic Event‑Stream Design
 
 Basic Event-Stream Design is an architectural pattern where system components communicate by sending and consuming asynchronous events, typically using a platform like Apache Kafka. It is the foundation of Event-Driven Architecture (EDA).
 
 
-### Central Concept
+## 5.1 Central Concept
 
 ```text
 
@@ -309,7 +321,7 @@ Componente A → [Evento] → Message Broker → Componente B (reage ao evento)
 
 ```
 
-### Fundamental Elements
+## 5.2 Fundamental Elements
 
 **Event**
 
@@ -354,7 +366,7 @@ Componente A → [Evento] → Message Broker → Componente B (reage ao evento)
 
 ```
 
-### Basic Design Patterns
+## 5.3 Basic Design Patterns
 
 **1. Single Producer → Single Consumer**
 
