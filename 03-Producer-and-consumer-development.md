@@ -1,4 +1,18 @@
-# building robust clients
+# 1. building robust clients
+
+# 2. Handling Serialization
+
+# 3. Delivery Guarantees
+
+# 4. Fine Tuning Latency/Throughput
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+# 1. building robust clients
 
 How to build robust clients in Kafka, covering resilient production and consumption, error handling, monitoring, and best practices.
 
@@ -56,7 +70,7 @@ To ensure that applications acting as consumers in distributed systems are relia
 | Logging e métricas |	It facilitates diagnosis and optimization |
 
 
-# Handling Serialization
+# 2. Handling Serialization
 
 Serialization is a critical aspect in the development of producer-consumer systems, as it ensures that data can be transmitted between different components in a consistent and efficient manner.
 
@@ -121,7 +135,7 @@ Serialization is a critical aspect in the development of producer-consumer syste
 | XML	| Flexible, used in legacy systems	| Verbose, slow |
 
 
-# Delivery Guarantees
+# 3. Delivery Guarantees
 
 In distributed producer-consumer systems, ensuring the correct delivery of messages is fundamental to maintaining the consistency and reliability of the application. Delivery guarantee mechanisms define how messages are delivered and processed, even in the event of failures.
 
@@ -183,7 +197,7 @@ In distributed producer-consumer systems, ensuring the correct delivery of messa
 
    - Alerts help detect failures in the message flow.
 
-# Fine Tuning Latency/Throughput
+# 4. Fine Tuning Latency/Throughput
 
 In producer-consumer systems, finding the balance between latency (response time) and throughput (volume of messages processed per unit of time) is essential to ensure performance and efficiency.
 
