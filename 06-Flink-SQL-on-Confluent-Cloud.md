@@ -1,4 +1,24 @@
-# Flink SQL
+# 1. Flink SQL
+
+# 2. Building real-time stream processing applications with SQL
+
+# 3. Including Filtering
+
+# 4. Transforming
+
+# 5. Aggregating
+
+# 6. Joining
+
+# 7. Windowed operations on streaming data
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+# 1. Flink SQL
 
 <p align="justify">Flink SQL is a powerful tool that allows you to process data in real time using the SQL language you already know. Think of it as a bridge connecting the familiar world of relational databases with the dynamic universe of stream processing.<p/>
 
@@ -19,9 +39,9 @@ The operation of Flink SQL can be summarized in four main steps:
 - **Execute:** Flink optimizes and executes your SQL as a distributed, fault-tolerant stream processing job.
 
 
-# Building real-time stream processing applications with SQL
+# 2. Building real-time stream processing applications with SQL
 
-# Including Filtering
+# 3. Including Filtering
 
 Concept: Select only the rows (events) that meet a specific condition, discarding the rest. It is the most basic operation and corresponds to the WHERE clause in SQL.
 
@@ -55,8 +75,7 @@ Features in Flink:
 
 - The query is executed in real time: each event is evaluated as soon as it arrives.
 
-
-# Transforming
+# 4. Transforming
 
 Concept: Modify, clean, or enrich each event individually. Includes operations such as SELECT, CAST, string functions, mathematical functions, etc.
 
@@ -88,7 +107,7 @@ Features in Flink:
 
 - JSON functions: For semi-structured data, Flink offers JSON_VALUE and JSON_QUERY.
 
-# Aggregating
+# 5. Aggregating
 
 Concept: Combining multiple events to produce a summary. Because streams are infinite, streaming aggregations require windows (unlike batch aggregation, where everything is aggregated).
 
@@ -130,7 +149,7 @@ Features in Flink:
 
 - **Supports:** COUNT, SUM, AVG, MIN, MAX, DISTINCT.
 
-# Joining
+# 6. Joining
 
 Concept: Combining events from two different sources (streams or tables) based on a common key. In the streaming world, joins are more complex because the data arrives over time.
 
@@ -177,7 +196,7 @@ Features in Flink:
 
 - **Reference tables:** Can be read from Kafka (packed topics) or from databases via CDC.
 
-# Windowed operations on streaming data
+# 7. Windowed operations on streaming data
 
 Concept: Divide the infinite stream into finite, time-based chunks so that aggregations make sense.
 
