@@ -1,4 +1,20 @@
-# Application Observability
+# 1. Application Observability
+
+# 2. Application Testing (Kafka)
+
+# 3. Monitoring from a Developer Perspective 
+
+# 4. Validating Performance
+
+
+---
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+
+# 1. Application Observability
 
 Observability means being able to understand the internal state of your system by looking at: Logs, Metrics and Traces.
 
@@ -90,7 +106,7 @@ Ferramentas comuns
 - **OpenTelemetry:** padrão aberto para coleta de traces, métricas e logs.
 - **Datadog / New Relic:** plataformas de observabilidade que integram tracing com dashboards.
 
-# Application Testing (Kafka)
+# 2. Application Testing (Kafka)
 
 Testing Kafka applications is more complex because: Messaging is asynchronous, Ordering matters, Timing issues exist and Offsets must be handled correctly.
 
@@ -102,7 +118,7 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 
 ### End-to-End Testing
 
-# Monitoring from a Developer Perspective 
+# 3. Monitoring from a Developer Perspective 
 
 <p align="justify">Monitoring, from a developer's perspective, is not just about tracking infrastructure metrics (CPU, memory, network), but about ensuring that the application's behavior is aligned with business requirements and that problems can be detected and resolved quickly.<p/>
 
@@ -138,7 +154,7 @@ Testing Kafka applications is more complex because: Messaging is asynchronous, O
 - Increased reliability: applications become more resilient and predictable.
 - End-to-end visibility: from code to user experience.
 
-# Validating Performance
+# 4. Validating Performance
 
 <p align="justify">Performance validation is the process of verifying whether a system, application, or employee actually delivers the expected results according to previously defined requirements. It goes beyond measuring metrics: it's about confirming whether the observed performance is valid, reliable, and aligned with business or technical objectives.<p/>
 
