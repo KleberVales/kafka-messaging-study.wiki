@@ -71,7 +71,6 @@ Kafka's event model enables **event-driven architecture**: instead of systems ca
 
 **Analogy**: Think of a Kafka topic like a bank's transaction ledger. Each deposit or withdrawal is an *event* — permanent, timestamped, and appended in order. Anyone with access to the ledger can review the full history or just watch for new entries, without altering past records.
 
-Want me to go deeper into any part — like partitioning, consumer groups, or the difference between Kafka events and traditional message queue messages?
 
 # 4. Broker → Consumer
 
