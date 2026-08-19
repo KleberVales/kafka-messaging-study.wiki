@@ -523,5 +523,257 @@ Same pattern as poison-message handling for processing errors — route unparsea
 | Not handling deserialization errors | One bad message can crash or stall the entire consumer |
 | Storing full schema in every message (no registry) | Massive payload bloat vs. schema-ID approach |
 
+# 3. Delivery Guarantees in Kafka
+
+Delivery guarantees answer the question: **"If something goes wrong (crash, network failure, retry), what's the worst that can happen to my data — loss, duplication, or neither?"** Kafka supports all three semantics, and which one you get depends entirely on how you configure the producer, broker, and consumer together. There's no single "Kafka default" that's exactly-once out of the box — you have to design for it.
+
+```
+Producer → Broker → Consumer
+   ↑           ↑          ↑
+ acks       replication   commit strategy
+```
+
+---
+
+## 3.1 The Three Semantics
+
+| Semantic | Guarantee | Risk |
+|---|---|---|
+| **At-most-once** | Each event delivered zero or one times | Events can be **lost** |
+| **At-least-once** | Each event delivered one or more times | Events can be **duplicated** |
+| **Exactly-once** | Each event delivered and processed exactly once | Most complex to achieve, but no loss or duplication |
+
+These semantics apply at **two separate points** in the pipeline — producer→broker, and broker→consumer — and you need to reason about both independently, then combine them.
+
+---
+
+## 3.2 Producer-Side: Delivery to the Broker
+
+### `acks` — How Sure Do You Want to Be?
+
+This is the single most important producer setting for delivery guarantees.
+
+```properties
+acks=0     # fire and forget
+acks=1     # leader acknowledges
+acks=all   # all in-sync replicas acknowledge (aka acks=-1)
+```
+
+**`acks=0` — At-most-once**
+```
+Producer → sends → (doesn't wait for anything) → moves on
+```
+Fastest, but if the broker never receives it (network drop) or crashes before writing it, the event is silently gone. No retry happens because the producer doesn't even know it failed.
+
+**`acks=1` — Risk of loss on leader failure**
+```
+Producer → sends → Leader writes to its log → acknowledges
+                          │
+                    (before followers replicate)
+```
+If the leader crashes right after acknowledging but before followers replicate the write, and that leader's data is lost, the event is gone even though the producer got a "success" response. This is a narrow but real window.
+
+**`acks=all` — Strongest durability**
+```
+Producer → sends → Leader writes → waits for ISR (in-sync replicas) to replicate → acknowledges
+```
+The producer only gets success once all in-sync replicas have the data. Combined with a proper `min.insync.replicas` setting (below), this protects against losing data even if the leader broker dies immediately after.
+
+### `min.insync.replicas` — Enforcing `acks=all` Has Teeth
+
+`acks=all` alone isn't enough — if the ISR (in-sync replica set) has shrunk to just the leader (e.g., other replicas fell behind or are down), "all in-sync replicas" could mean just one broker.
+
+```properties
+min.insync.replicas=2   # topic/broker config
+```
+
+This means: if fewer than 2 replicas are in sync, the broker **rejects writes** with `NotEnoughReplicasException` rather than pretending it's safe. Common production combo:
+
+```properties
+replication.factor=3
+min.insync.replicas=2
+acks=all
+```
+
+This tolerates one broker failure while still guaranteeing durability.
+
+### Retries — Turning Failures Into At-Least-Once
+
+```properties
+retries=2147483647
+delivery.timeout.ms=120000
+```
+
+If a send fails (timeout, broker unavailable), the producer retries automatically. This moves you toward **at-least-once**, because a retry after a lost acknowledgment can result in the same event being written twice.
+
+```
+Producer sends event → Broker writes it → ack lost in network →
+Producer times out, retries → Broker writes it AGAIN (duplicate!)
+```
+
+### `enable.idempotence=true` — Removing Producer-Side Duplicates
+
+This closes the exact gap above. Kafka assigns the producer a unique **Producer ID (PID)** and a **sequence number** per partition. The broker tracks the last sequence number it wrote per PID/partition and silently drops duplicates.
+
+```properties
+enable.idempotence=true
+```
+
+```
+Attempt 1: PID=5, seq=100 → Broker writes it, but ack is lost
+Attempt 2 (retry): PID=5, seq=100 → Broker sees seq already written → drops duplicate, returns ack
+```
+
+With idempotence on, you get **exactly-once delivery from producer to a single partition** — but this alone doesn't cover consumer processing or writes spanning multiple partitions/topics (that needs transactions, below).
+
+Note: as of modern Kafka versions, `enable.idempotence=true` combined with `acks=all` is effectively the default when you don't override it — but it's good practice to set it explicitly so your durability guarantees are visible in config, not implicit.
+
+---
+
+## 3.3 Consumer-Side: Processing and Committing
+
+Delivery from broker to consumer is only half the story — what really matters for your application is **when you commit the offset relative to when you process the message**.
+
+### Commit-Before-Process — At-Most-Once
+
+```java
+consumer.commitSync();      // commit first
+process(records);           // then process
+```
+```
+Read event → commit offset → [CRASH] → event never processed
+```
+If the app crashes after committing but before finishing processing, that event is skipped forever on restart. Rarely what you want — but sometimes acceptable for non-critical telemetry where losing a few data points is fine and you never want to double-process.
+
+### Process-Before-Commit — At-Least-Once (Most Common Default)
+
+```java
+process(records);           // process first
+consumer.commitSync();      // then commit
+```
+```
+Read event → process event → [CRASH before commit] → 
+on restart, re-reads from last committed offset → reprocesses the event
+```
+This is the standard, safe default for most systems — you never lose an event, but you must design consumers to tolerate reprocessing the same event (idempotency), because duplicates *will* happen eventually.
+
+### Making Consumers Idempotent (Required for Safe At-Least-Once)
+
+Since Kafka's delivery guarantee alone can't prevent reprocessing, the application layer often needs to:
+
+```java
+if (!alreadyProcessed(event.getEventId())) {
+    applyEvent(event);
+    markProcessed(event.getEventId());  // e.g., store in DB with unique constraint
+}
+```
+
+Common patterns:
+- **Idempotent writes** — use `UPSERT` instead of `INSERT`, or unique constraints on `eventId`
+- **Deduplication table** — track processed event IDs (with a TTL matching retention) before applying effects
+- **Natural idempotency** — e.g., "set balance to X" is idempotent; "add X to balance" is not, unless guarded
+
+---
+
+## 3.4 Exactly-Once Semantics (EOS) — Transactions
+
+True exactly-once processing across the full pipeline (**consume → process → produce**) requires Kafka **transactions**, which tie together a read, a set of writes, and an offset commit into a single atomic unit.
+
+### The Problem Transactions Solve
+
+Without transactions, a "read-process-write" consumer (e.g., a stream processor reading from topic A, transforming, and writing to topic B) can end up in an inconsistent state:
+
+```
+Consume from A → process → produce to B → [CRASH before offset commit]
+On restart: re-consume from A → produce to B AGAIN → duplicate in B
+```
+
+### How Transactions Work
+
+```properties
+# Producer
+transactional.id=order-processor-1
+enable.idempotence=true   # required for transactions
+```
+
+```java
+producer.initTransactions();
+
+try {
+    producer.beginTransaction();
+
+    ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(500));
+    for (ConsumerRecord<String, String> record : records) {
+        var result = process(record);
+        producer.send(new ProducerRecord<>("output-topic", result));
+    }
+
+    // commit consumer offsets as PART of the same transaction
+    producer.sendOffsetsToTransaction(
+        getOffsetsToCommit(records), 
+        consumer.groupMetadata()
+    );
+
+    producer.commitTransaction();
+} catch (Exception e) {
+    producer.abortTransaction();
+}
+```
+
+This makes the **output writes** and the **input offset commit** succeed or fail together — atomically. If the app crashes mid-transaction, on restart the transaction is aborted and nothing partial is visible.
+
+### Consumer Isolation Level
+
+For downstream consumers reading from a topic that a transactional producer writes to, this setting controls whether they see uncommitted (potentially aborted) writes:
+
+```properties
+isolation.level=read_committed   # only see committed transactional writes
+# vs
+isolation.level=read_uncommitted # (default) sees everything, including aborted transactions
+```
+
+```
+Transactional producer writes: [msg1][msg2][msg3] → then ABORTS transaction
+
+read_uncommitted consumer: sees msg1, msg2, msg3 (including the aborted ones!)
+read_committed consumer:   sees nothing from this transaction
+```
+
+For true exactly-once pipelines, downstream consumers **must** use `read_committed`, or they can observe writes from transactions that later get aborted.
+
+### Scope of EOS
+
+Exactly-once via transactions works cleanly for **Kafka-to-Kafka** pipelines (consume from Kafka, produce to Kafka — this is what Kafka Streams uses internally). If your consumer's side effect is external (e.g., calling a payment API, writing to a non-transactional database), Kafka's transactions **can't make that external call exactly-once** — you still need idempotency at that external system (e.g., idempotency keys on the API call, unique constraints in the DB).
+
+```
+Kafka → Kafka:          transactions give true exactly-once
+Kafka → External system: still needs idempotent writes at the external system
+```
+
+## 3.5 Putting It Together — Common Configurations
+
+| Goal | Producer config | Consumer config |
+|---|---|---|
+| **Max speed, tolerate loss** (e.g., metrics, logs) | `acks=0` | commit-before-process |
+| **Standard safe default** (most business systems) | `acks=all`, `enable.idempotence=true`, `min.insync.replicas=2` | process-before-commit + idempotent consumer logic |
+| **True exactly-once** (Kafka-to-Kafka pipelines) | `acks=all`, `enable.idempotence=true`, `transactional.id=...` | `isolation.level=read_committed`, offsets committed via transaction |
+
+## 3.6 Common Pitfalls
+
+| Pitfall | Consequence |
+|---|---|
+| `acks=1` assumed to be "safe enough" | Narrow window of data loss on leader failure right after ack |
+| `acks=all` without `min.insync.replicas` | ISR can shrink to 1 broker, silently weakening the guarantee |
+| Retries enabled without idempotence | Duplicate writes on every retried send |
+| Auto-commit (`enable.auto.commit=true`) with slow processing | Offset can commit before processing finishes → silent event loss on crash |
+| Treating "exactly-once" as fully automatic | Still need idempotent handling for any non-Kafka side effects |
+| `read_uncommitted` on a transactional pipeline | Downstream sees data from transactions that later abort |
+
+## 3.7 Analogy
+
+Think of `acks` like requesting a certified mail receipt: `acks=0` is dropping a letter in a mailbox and walking away (no proof it arrived); `acks=1` is getting a signature from the first person at the door (but they might not have told the rest of the household yet); `acks=all` is getting a signature from everyone who's supposed to be home *before* you consider it delivered. Idempotence is like writing a unique tracking number on every letter, so if the postal service accidentally delivers your resend, the recipient recognizes it and just throws away the duplicate instead of opening it twice.
+
+
+
 
 
