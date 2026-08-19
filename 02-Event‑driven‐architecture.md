@@ -28,6 +28,14 @@
 ## 3.7 Producer Workflow Summary
 
 # 4. Consumers in Kafka
+
+## 4.1 Pull Model
+## 4.2 Consumer Groups
+## 4.3 Offsets and Tracking Progress
+## 4.4 Rebalancing
+## 4.5 Delivery Semantics
+## 4.6 Replaying Data
+
 # 5. Basic Event‑Stream Design
 
 ---
@@ -304,6 +312,102 @@ By default, network retries could cause **duplicate events** (e.g., broker got t
 ## 3.8 Analogy
 
 A producer is like someone mailing letters (events) into a specific mailbox (partition) at a post office (broker). If they write the same recipient's name (key) every time, all their letters get sorted into the same mailbox slot, in order. They can choose to mail things one-by-one (fast but riskier) or bundle several letters into one trip (batching) and even request a delivery receipt (`acks`) to be sure the post office actually received them.
+
+# 4. Consumers in Kafka
+
+A **consumer** is a client application that subscribes to topics and reads (pulls) events from Kafka. It's the "sink" side of the pipeline — consumers process events at their own pace, independently of producers and other consumers.
+
+```
+Broker (Topic/Partitions) → Consumer pulls events → processes them
+```
+
+## 4.1 Pull Model
+
+Kafka consumers **pull** data rather than have it pushed to them. The consumer sends a fetch request specifying an offset, and the broker returns a batch of events starting from there.
+
+```
+Consumer → "give me events from Partition 0, offset 42 onward" → Broker
+Broker → returns batch of events → Consumer
+```
+
+This gives consumers full control over their pace — they can slow down, speed up, pause, or replay without the broker needing to manage delivery state per consumer.
+
+## 4.2 Consumer Groups
+
+Consumers are typically organized into **consumer groups** — a named set of consumers that cooperate to read a topic.
+
+- Kafka assigns each partition to exactly **one consumer** within a group at a time
+- This is how Kafka achieves parallel processing: more partitions + more consumers in a group = more parallel throughput
+- Different consumer groups are fully independent — each group tracks its own offsets and reads the topic at its own pace
+
+```
+Topic "orders" (4 partitions)
+
+Consumer Group "billing":
+  Partition 0 → Consumer A
+  Partition 1 → Consumer B
+  Partition 2 → Consumer C
+  Partition 3 → Consumer C  (fewer consumers than partitions = one handles two)
+
+Consumer Group "analytics":
+  Partition 0 → Consumer X
+  Partition 1 → Consumer X
+  Partition 2 → Consumer Y
+  Partition 3 → Consumer Y
+```
+
+Both groups read the *same* events from the *same* topic, completely independently — this is how Kafka supports multiple downstream systems consuming the same data stream.
+
+## 4.3 Offsets and Tracking Progress
+
+- Each consumer tracks its position (offset) per partition
+- Offsets are committed (saved) to a special internal Kafka topic: `__consumer_offsets`
+- Committing can be:
+  - **Automatic** (`enable.auto.commit=true`) — committed periodically in the background
+  - **Manual** — the app explicitly commits after successfully processing (safer, avoids losing/duplicating work on crash)
+
+```
+Read event → process event → commit offset → read next event
+```
+
+If a consumer crashes before committing, it will re-read from the last committed offset on restart — meaning **at-least-once** processing is the default behavior (you might reprocess a few events, but you won't skip any).
+
+## 4.4 Rebalancing
+
+When a consumer joins or leaves a group (e.g., crashes, scales up, deploys), Kafka triggers a **rebalance** — partitions are reassigned among the remaining/new consumers in the group.
+
+```
+Before: Consumer A has Partitions 0,1 | Consumer B has Partitions 2,3
+Consumer B crashes
+After rebalance: Consumer A has Partitions 0,1,2,3
+```
+
+- During a rebalance, consumption pauses briefly while partitions are reassigned
+- Newer Kafka versions support **incremental/cooperative rebalancing** to minimize this disruption (instead of stopping all consumers, only the affected partitions pause)
+
+## 4.5 Delivery Semantics
+
+| Semantic | How it works | Trade-off |
+|---|---|---|
+| **At-most-once** | Commit offset before processing | Risk of losing events if crash happens after commit but before processing |
+| **At-least-once** | Commit offset after processing (default/common) | Risk of reprocessing duplicates if crash happens after processing but before commit |
+| **Exactly-once** | Use transactions (producer + consumer coordinated) | Most complex, but no loss or duplication |
+
+## 4.6 Replaying Data
+
+Because Kafka retains events (doesn't delete them on read), a consumer can:
+- Reset its offset backward to reprocess old events (e.g., after fixing a bug)
+- Start from `earliest` (beginning of retained log) or `latest` (only new events) when first joining a group
+
+```
+consumer.seek(partition, offset=0)  // rewind and replay everything
+```
+
+## 4.7 Analogy
+
+A consumer group is like a team of warehouse workers unloading a shipping container (the topic) that has multiple loading docks (partitions). Each dock is worked by only one person at a time. If a worker leaves, the others redistribute the remaining docks (rebalancing). Each worker keeps a personal checklist (offset) of what they've unloaded, so if they step away and come back, they know exactly where to resume — and since nothing is actually removed from the container until it expires, other teams (consumer groups) can come unload the exact same shipment independently, on their own schedule.
+
+
 
 
 
