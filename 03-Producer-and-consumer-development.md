@@ -6,6 +6,14 @@
 
 # 2. Handling Serialization
 
+## 2.1 Built-in Serializers/Deserializers
+## 2.2 JSON Serialization
+## 2.3 Avro (with Schema Registry) — The Common Production Choice
+## 2.4 Protobuf — Alternative to Avro
+## 2.5 Handling Deserialization Errors
+## 2.6 Choosing a Format
+## 2.7 Common Pitfalls
+
 # 3. Delivery Guarantees
 
 # 4. Fine Tuning Latency/Throughput
