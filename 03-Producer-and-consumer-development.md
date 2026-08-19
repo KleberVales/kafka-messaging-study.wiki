@@ -283,5 +283,237 @@ A client isn't "robust" until it's been tested against failure, not just the hap
 - Feed a malformed message — does it go to the DLQ, or does it wedge the consumer?
 - Simulate slow consumer processing — does it trigger unwanted rebalances?
 
+# 2. Handling Serialization in Kafka
+
+Kafka itself only deals in **bytes** — it has no idea what a "string," "integer," or "JSON object" is. Serialization is the process of converting your application's objects into bytes before sending (producer side), and deserialization converts bytes back into objects (consumer side). Getting this wrong is one of the most common sources of production incidents — a bad serializer/deserializer mismatch can crash consumers or silently corrupt data.
+
+```
+Producer: Object → Serializer → bytes → Kafka
+Consumer: bytes → Kafka → Deserializer → Object
+```
+
+---
+
+## 2.1 Built-in Serializers/Deserializers
+
+Kafka ships with basic (de)serializers for simple types:
+
+```properties
+key.serializer=org.apache.kafka.common.serialization.StringSerializer
+value.serializer=org.apache.kafka.common.serialization.StringSerializer
+```
+
+Common ones: `StringSerializer`, `IntegerSerializer`, `LongSerializer`, `ByteArraySerializer`.
+
+**The producer and consumer must agree on the format.** If a producer serializes with `StringSerializer` and a consumer tries `IntegerDeserializer`, you'll get deserialization exceptions or garbage data — Kafka does not enforce this match for you.
+
+```java
+// Producer
+props.put("key.serializer", StringSerializer.class.getName());
+props.put("value.serializer", StringSerializer.class.getName());
+
+// Consumer — must match!
+props.put("key.deserializer", StringDeserializer.class.getName());
+props.put("value.deserializer", StringDeserializer.class.getName());
+```
+
+Raw strings/JSON are fine for prototyping, but they have real downsides in production: no schema enforcement, no compact binary encoding, and no built-in compatibility checking when fields change.
+
+---
+
+## 2.2 JSON Serialization
+
+A common step up from raw strings — human-readable, widely supported, but not compact and has no built-in schema enforcement.
+
+```java
+public class JsonSerializer<T> implements Serializer<T> {
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    @Override
+    public byte[] serialize(String topic, T data) {
+        try {
+            return mapper.writeValueAsBytes(data);
+        } catch (Exception e) {
+            throw new SerializationException("Error serializing JSON", e);
+        }
+    }
+}
+```
+
+```python
+import json
+
+def json_serializer(obj):
+    return json.dumps(obj).encode('utf-8')
+
+producer = KafkaProducer(
+    bootstrap_servers='localhost:9092',
+    value_serializer=json_serializer
+)
+```
+
+**Downsides in production:**
+- No schema validation — a producer can send malformed or incompatible JSON and nothing stops it until a consumer breaks
+- Larger payload size vs. binary formats (impacts network/storage cost at scale)
+- Field renames/type changes silently break consumers with no compile-time or registry-level warning
+
+---
+
+## 2.3 Avro (with Schema Registry) — The Common Production Choice
+
+Avro is a compact binary format with a formal schema. Combined with **Confluent Schema Registry** (or equivalents), producers and consumers validate against a shared, versioned schema — catching incompatible changes before they hit production.
+
+### Define a Schema
+
+```json
+{
+  "type": "record",
+  "name": "OrderPlaced",
+  "namespace": "com.example.orders",
+  "fields": [
+    {"name": "orderId", "type": "string"},
+    {"name": "customerId", "type": "string"},
+    {"name": "amount", "type": "double"},
+    {"name": "eventTime", "type": "long"}
+  ]
+}
+```
+
+### Producer Config
+
+```properties
+key.serializer=org.apache.kafka.common.serialization.StringSerializer
+value.serializer=io.confluent.kafka.serializers.KafkaAvroSerializer
+schema.registry.url=http://localhost:8081
+```
+
+```java
+Producer<String, OrderPlaced> producer = new KafkaProducer<>(props);
+OrderPlaced event = OrderPlaced.newBuilder()
+    .setOrderId("123")
+    .setCustomerId("user_456")
+    .setAmount(79.99)
+    .setEventTime(System.currentTimeMillis())
+    .build();
+
+producer.send(new ProducerRecord<>("orders", event.getOrderId(), event));
+```
+
+### What Happens Under the Hood
+
+1. Producer serializes the object using the Avro schema
+2. Before sending, it checks the **Schema Registry** — if the schema is new, it registers it; if it already exists, it just gets the schema ID
+3. Kafka message payload = `[magic byte][schema ID][Avro binary data]` — not the full schema, just a 4-byte ID reference
+4. Consumer reads the schema ID from the payload, fetches the actual schema from the registry (cached after first fetch), and deserializes accordingly
+
+```
+Message bytes: [0x00][schema_id: 4 bytes][avro binary payload]
+```
+
+This is why Avro payloads are so compact — the schema itself isn't repeated in every message, just a small ID.
+
+### Schema Evolution and Compatibility
+
+The Schema Registry enforces a compatibility mode so producers can't publish breaking changes without a deliberate override:
+
+| Compatibility mode | Rule | Use case |
+|---|---|---|
+| `BACKWARD` | New schema can read old data | Consumers upgrade first |
+| `FORWARD` | Old schema can read new data | Producers upgrade first |
+| `FULL` | Both directions work | Safest, most restrictive |
+| `NONE` | No checks | Dangerous — avoid in production |
+
+Safe evolution practices:
+- **Adding a field** → give it a default value, so old consumers reading new data (or vice versa) don't break
+- **Removing a field** → only safe if it already had a default
+- **Renaming a field** → not safe by default; treat as remove + add, or use Avro aliases
+
+```json
+// Safe addition — has a default
+{"name": "discountCode", "type": ["null", "string"], "default": null}
+```
+
+---
+
+## 2.4 Protobuf — Alternative to Avro
+
+Similar goals to Avro (compact binary, schema-driven, Schema Registry support) but schema-first with `.proto` files and strongly typed generated classes — popular when you're already using Protobuf/gRPC elsewhere in your stack.
+
+```protobuf
+syntax = "proto3";
+
+message OrderPlaced {
+  string order_id = 1;
+  string customer_id = 2;
+  double amount = 3;
+  int64 event_time = 4;
+}
+```
+
+```properties
+value.serializer=io.confluent.kafka.serializers.protobuf.KafkaProtobufSerializer
+```
+
+Key difference from Avro: Protobuf field compatibility is based on **field numbers**, not field names — as long as you don't reuse a field number for something else, adding/removing fields is generally safe.
+
+---
+
+## 2.5 Handling Deserialization Errors
+
+Bad or unexpected bytes on a topic (e.g., a rogue producer, a schema mismatch, a corrupted message) will throw a `SerializationException` on `poll()` — and by default this can crash your consumer loop entirely if uncaught.
+
+### Wrap the Poll Loop
+
+```java
+try {
+    ConsumerRecords<String, OrderPlaced> records = consumer.poll(Duration.ofMillis(500));
+} catch (SerializationException e) {
+    // the record that broke isn't even available here in older clients —
+    // this is why the deserializer-level handler below is often better
+    log.error("Deserialization failed", e);
+}
+```
+
+### Better: Use an `ErrorHandlingDeserializer`
+
+Kafka's `ErrorHandlingDeserializer` wraps your real deserializer and routes failures to a callback instead of crashing the poll loop — so one bad message doesn't take down the whole batch.
+
+```properties
+value.deserializer=org.apache.kafka.common.serialization.ErrorHandlingDeserializer
+spring.deserializer.value.delegate.class=io.confluent.kafka.serializers.KafkaAvroDeserializer
+```
+
+```java
+// Spring Kafka example: failed records get routed to a recoverer instead of crashing
+DefaultErrorHandler errorHandler = new DefaultErrorHandler(
+    (record, exception) -> sendToDeadLetterTopic(record, exception)
+);
+```
+
+### Dead-Letter Topic for Bad Payloads
+
+Same pattern as poison-message handling for processing errors — route unparseable bytes to a `*.dlq` topic for inspection rather than blocking the partition or crashing the consumer.
+
+---
+
+## 2.6 Choosing a Format
+
+| Format | Schema enforcement | Size | Human-readable | Best for |
+|---|---|---|---|---|
+| String/JSON | None (unless paired with JSON Schema + registry) | Larger | Yes | Prototyping, low-volume, debugging ease |
+| Avro | Strong (via Schema Registry) | Compact | No | High-throughput production systems, especially with evolving schemas |
+| Protobuf | Strong (via Schema Registry) | Compact | No | Teams already using gRPC/Protobuf elsewhere |
+| JSON Schema | Strong (via Schema Registry) | Larger | Yes | Want schema safety but need human-readable payloads |
+
+## 2.7 Common Pitfalls
+
+| Pitfall | Consequence |
+|---|---|
+| Producer/consumer serializer mismatch | `SerializationException`, consumer crashes or gets garbage |
+| No Schema Registry, raw JSON in production | Silent breaking changes, no way to catch incompatible producers |
+| Renaming a field in Avro without an alias | Old consumers can't read new data |
+| Not handling deserialization errors | One bad message can crash or stall the entire consumer |
+| Storing full schema in every message (no registry) | Massive payload bloat vs. schema-ID approach |
+
 
 
