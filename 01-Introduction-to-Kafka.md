@@ -74,5 +74,54 @@ Kafka's event model enables **event-driven architecture**: instead of systems ca
 
 # 4. Broker → Consumer
 
+This is the step where a **consumer reads (pulls) events from a Kafka broker**.
+
+## 4.1 The Core Model: Pull, Not Push
+
+Unlike many messaging systems where the broker *pushes* messages to subscribers, Kafka consumers **pull** data from brokers. The consumer decides when and how much to read, based on its own pace.
+
+```
+Consumer → sends fetch request → Broker
+Broker → returns batch of events → Consumer
+```
+
+## 4.2 How It Works Step by Step
+
+1. **Consumer connects to a broker** and subscribes to one or more topics (e.g., `orders`)
+2. **Consumer sends a "fetch" request**, saying: "give me events starting at offset X in partition Y"
+3. **Broker reads from disk** (the partition's log file) and returns a batch of events starting from that offset
+4. **Consumer processes the events** (e.g., saves to a database, triggers a notification)
+5. **Consumer commits the offset** — marking "I've successfully processed up to here" — so if it restarts, it knows where to resume
+
+## 4.3 Key Concepts
+
+**Offset tracking**
+- Each consumer (or consumer group) tracks its own offset per partition
+- This is stored in a special internal Kafka topic called `__consumer_offsets`
+- This means multiple consumers can read the *same* topic independently, each at their own position — nothing is "consumed" and removed like in a traditional queue
+
+**Consumer Groups**
+- Consumers are usually organized into **consumer groups**
+- Kafka automatically splits partitions across the consumers in a group, so each partition is read by only *one* consumer in that group at a time (this is how Kafka parallelizes processing)
+- If you have 4 partitions and 2 consumers in a group, each consumer reads ~2 partitions
+
+```
+Topic "orders" (4 partitions)
+        │
+        ├── Partition 0 ─┐
+        ├── Partition 1 ─┼─→ Consumer A (group: "order-service")
+        ├── Partition 2 ─┐
+        └── Partition 3 ─┼─→ Consumer B (group: "order-service")
+```
+
+**Replaying data**
+- Because Kafka doesn't delete events on read, a consumer can "rewind" its offset and re-read old events — useful for reprocessing after a bug fix or backfilling a new system
+
+## 4.4 Analogy
+
+Think of a broker like a library shelf holding an ordered set of books (events). A consumer is a reader who walks up and says "give me the next book after page 42." The reader controls their own reading speed — the librarian (broker) doesn't chase them down to hand them the next one.
+
+
+
 
 
