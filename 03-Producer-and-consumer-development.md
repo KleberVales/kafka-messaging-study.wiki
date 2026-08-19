@@ -20,7 +20,7 @@
 
 ## 1.1 Robust Producers
 
-### 1.1.1 Handle Errors on Every Send
+### Handle Errors on Every Send
 
 The biggest mistake in producer code is "fire and forget" without checking the result. Kafka's `send()` is asynchronous — you must attach a callback (or check the future) to know if it actually succeeded.
 
@@ -46,7 +46,7 @@ producer.send('orders', key=key, value=value).add_errback(on_error)
 
 Never assume a `send()` call succeeded just because it didn't throw immediately — with async clients, the real failure often shows up in the callback, well after the call returns.
 
-### 1.1.2 Retry Configuration — Let the Client Do the Work
+### Retry Configuration — Let the Client Do the Work
 
 Kafka producers have built-in retry logic. Don't roll your own retry loop on top unless you have a specific reason — it's easy to create duplicate sends by accident.
 
@@ -58,7 +58,7 @@ retry.backoff.ms=100        # wait between retries
 
 `delivery.timeout.ms` is the real safety net — it bounds how long the client will keep retrying before giving up and calling your error callback.
 
-### 1.1.3 Idempotent Producer — Avoid Duplicate Writes on Retry
+### Idempotent Producer — Avoid Duplicate Writes on Retry
 
 Without idempotence, a retry after a lost acknowledgment can write the same event twice.
 
@@ -68,7 +68,7 @@ enable.idempotence=true
 
 This makes the producer attach a sequence number per partition, so the broker can silently drop duplicates caused by retries. As of recent Kafka versions, this is **on by default** when you don't explicitly disable it — but it's worth setting explicitly so it's clear in your config.
 
-### 1.1.4 Handle Non-Retryable Errors Explicitly
+### Handle Non-Retryable Errors Explicitly
 
 Some errors will never succeed no matter how many times you retry — these need different handling than a network blip:
 
@@ -88,7 +88,7 @@ if (exception instanceof RetriableException) {
 }
 ```
 
-### 1.1.5 Graceful Shutdown — Don't Lose In-Flight Messages
+### Graceful Shutdown — Don't Lose In-Flight Messages
 
 If your app exits while messages are still buffered, you lose them. Always flush before closing.
 
@@ -108,7 +108,7 @@ finally:
     producer.close()
 ```
 
-### 1.1.6 Backpressure — Don't Let the Buffer Fill Silently
+### Backpressure — Don't Let the Buffer Fill Silently
 
 If the broker is slow and you keep calling `send()`, the producer's internal buffer (`buffer.memory`) can fill up, causing `send()` to block or throw `BufferExhaustedException`. Monitor this rather than being surprised by it:
 
@@ -117,11 +117,10 @@ buffer.memory=33554432     # total memory for unsent records
 max.block.ms=60000         # how long send() blocks before throwing, once buffer is full
 ```
 
----
 
 ## 1.2 Robust Consumers
 
-### 1.2.1 Never Let an Exception Kill the Poll Loop Silently
+### Never Let an Exception Kill the Poll Loop Silently
 
 An uncaught exception inside message processing shouldn't take down the whole consumer without a plan.
 
@@ -148,7 +147,7 @@ while (running) {
 }
 ```
 
-### 1.2.2 Handle "Poison Messages"
+### Handle "Poison Messages"
 
 A poison message is one that fails processing every time (e.g., malformed JSON). Without a strategy, your consumer can get stuck retrying the same offset forever.
 
@@ -165,7 +164,7 @@ if (retryCount > MAX_RETRIES) {
 
 A **dead-letter topic** (e.g., `orders.dlq`) is the standard pattern — route unprocessable messages there for manual inspection instead of blocking the partition.
 
-### 1.2.3 Manual Offset Commits for Safety
+### Manual Offset Commits for Safety
 
 Auto-commit (`enable.auto.commit=true`) commits on a timer, regardless of whether you actually finished processing. That can silently lose messages if a crash happens between the commit and the processing finishing.
 
@@ -203,7 +202,7 @@ try {
 }
 ```
 
-### 1.2.4 Handle Rebalances Gracefully
+### Handle Rebalances Gracefully
 
 When a rebalance happens, partitions get reassigned. If you're holding uncommitted state in memory tied to a partition, you need to clean it up.
 
@@ -223,7 +222,7 @@ consumer.subscribe(List.of("orders"), new ConsumerRebalanceListener() {
 });
 ```
 
-### 1.2.5 Avoid Long Processing Times Inside `poll()`
+### Avoid Long Processing Times Inside `poll()`
 
 If processing a batch takes longer than `max.poll.interval.ms`, Kafka assumes the consumer is dead and triggers a rebalance — even though it's just slow.
 
@@ -234,7 +233,7 @@ max.poll.records=100          # or reduce batch size instead
 
 For genuinely slow processing (e.g., calling a slow external API per message), consider offloading work to a thread pool rather than doing it inline in the poll loop — but be careful to commit offsets only after that async work actually completes.
 
-### 1.2.6 Graceful Shutdown
+### Graceful Shutdown
 
 ```java
 Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -249,7 +248,7 @@ Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 
 ## 1.3 Cross-Cutting Concerns for Both
 
-### 1.3.1 Health Checks and Monitoring
+### Health Checks and Monitoring
 
 Track metrics that reveal problems before they become outages:
 
@@ -260,7 +259,7 @@ Track metrics that reveal problems before they become outages:
 | Error/retry rate | Systemic issues vs. one-off blips |
 | `consumer group rebalance rate` | Unstable consumers (crashing/restarting frequently) |
 
-### 1.3.2 Connection and Timeout Configuration
+### Connection and Timeout Configuration
 
 ```properties
 request.timeout.ms=30000
@@ -272,7 +271,7 @@ reconnect.backoff.max.ms=1000
 
 Setting `session.timeout.ms` too low causes unnecessary rebalances under minor load spikes; too high delays detecting a genuinely dead consumer.
 
-### 1.3.3 Testing for Robustness
+### Testing for Robustness
 
 A client isn't "robust" until it's been tested against failure, not just the happy path:
 
