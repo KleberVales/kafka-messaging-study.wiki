@@ -16,6 +16,13 @@
 
 # 3. Delivery Guarantees
 
+## 3.1 The Three Semantics
+## 3.2 Producer-Side: Delivery to the Broker
+## 3.3 Consumer-Side: Processing and Committing
+## 3.4 Exactly-Once Semantics (EOS) — Transactions
+## 3.5 Putting It Together — Common Configurations
+## 3.6 Common Pitfalls
+
 # 4. Fine Tuning Latency/Throughput
 
 ---
