@@ -38,6 +38,16 @@
 
 # 5. Basic Event‑Stream Design
 
+## 5.1 Identify Your Events
+## 5.2 Decide Topic Granularity
+## 5.3 Design the Event Schema
+## 5.4 Choose the Partition Key
+## 5.5 Design Consumers Around Bounded Responsibility
+## 5.6 Think About Idempotency Early
+## 5.7 Plan Retention and Compaction
+## 5.8 Putting It Together — A Simple Example Flow
+## 5.9 Common Pitfalls to Avoid
+
 ---
 
 ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -406,6 +416,159 @@ consumer.seek(partition, offset=0)  // rewind and replay everything
 ## 4.7 Analogy
 
 A consumer group is like a team of warehouse workers unloading a shipping container (the topic) that has multiple loading docks (partitions). Each dock is worked by only one person at a time. If a worker leaves, the others redistribute the remaining docks (rebalancing). Each worker keeps a personal checklist (offset) of what they've unloaded, so if they step away and come back, they know exactly where to resume — and since nothing is actually removed from the container until it expires, other teams (consumer groups) can come unload the exact same shipment independently, on their own schedule.
+
+# 5. Basic Event-Stream Design in Kafka
+
+This is about how to actually **design** a system using Kafka — deciding what topics to create, how to structure events, and how data should flow from producers to consumers. Think of it as moving from "what are the Kafka building blocks" to "how do I put them together."
+
+## 5.1 Identify Your Events
+
+Start by asking: **what happened** in your system that other parts of the system (or other teams) care about?
+
+Examples for an e-commerce platform:
+- `OrderPlaced`
+- `PaymentProcessed`
+- `InventoryUpdated`
+- `UserSignedUp`
+- `ShipmentDelivered`
+
+Each of these becomes a candidate **topic** — or a group of related event types living in one topic.
+
+## 5.2 Decide Topic Granularity
+
+Two common approaches:
+
+**One topic per event type** (fine-grained)
+```
+orders.placed
+orders.cancelled
+payments.processed
+payments.failed
+```
+- Pro: consumers can subscribe to exactly what they need
+- Con: many topics to manage; harder to see "everything about an order" in one place
+
+**One topic per entity/domain, with event type inside the payload** (coarse-grained)
+```
+Topic: "orders"
+{ "eventType": "OrderPlaced", "orderId": "123", ... }
+{ "eventType": "OrderCancelled", "orderId": "123", ... }
+```
+- Pro: all events for an entity stay ordered together (same key → same partition)
+- Con: consumers must filter for the event types they care about
+
+Most real systems lean toward the second pattern for anything where **order across event types matters** (e.g., you don't want `OrderCancelled` processed before `OrderPlaced`).
+
+## 5.3 Design the Event Schema
+
+Every event should be **self-describing** and stable over time. A typical structure:
+
+```json
+{
+  "eventId": "uuid",
+  "eventType": "OrderPlaced",
+  "eventTime": "2026-08-19T10:15:30Z",
+  "version": "1.0",
+  "key": "order_123",
+  "payload": {
+    "orderId": "123",
+    "customerId": "user_456",
+    "amount": 79.99,
+    "items": [...]
+  }
+}
+```
+
+Key fields to always include:
+- **`eventId`** — unique ID (helps consumers dedupe)
+- **`eventType`** — what kind of event this is
+- **`eventTime`** — when it actually happened (vs. Kafka's own ingestion timestamp)
+- **`version`** — schema version, so consumers can handle change gracefully
+
+In production, this is usually enforced with **Avro/Protobuf + Schema Registry**, so producers can't publish malformed events and consumers get compatibility guarantees.
+
+## 5.4 Choose the Partition Key
+
+The key decision: **what needs to stay in order?**
+
+| Use case | Good key |
+|---|---|
+| All events for one order must be processed in order | `orderId` |
+| All events for one user must be processed in order | `userId` |
+| No ordering requirement, just need even load | No key (round-robin) |
+
+```
+producer.send("orders", key=orderId, value=event)
+```
+
+Picking the wrong key is one of the most common design mistakes — e.g., keying by `customerId` when a heavy customer generates way more events than others creates a "hot partition."
+
+## 5.5 Design Consumers Around Bounded Responsibility
+
+Each consumer group should represent **one independent concern**:
+
+```
+Topic: "orders"
+        │
+        ├── Consumer Group "billing-service"     → charges the customer
+        ├── Consumer Group "inventory-service"    → decrements stock
+        ├── Consumer Group "notification-service" → sends confirmation email
+        └── Consumer Group "analytics-pipeline"   → loads into data warehouse
+```
+
+Each group reads the *same* stream independently, at its own pace, with its own failure handling. This decoupling is the core benefit of event-driven design — `orders` doesn't need to know these consumers exist.
+
+## 5.6 Think About Idempotency Early
+
+Since Kafka guarantees **at-least-once** delivery by default, consumers *will* occasionally see the same event twice (after a crash/restart). Design consumers to be **idempotent** — processing the same event twice produces the same result as processing it once.
+
+```
+// Bad: not idempotent
+balance += event.amount
+
+// Good: idempotent
+if not already_processed(event.eventId):
+    balance += event.amount
+    mark_processed(event.eventId)
+```
+
+## 5.7 Plan Retention and Compaction
+
+- **Time/size-based retention** (`retention.ms`, `retention.bytes`) — good for event logs (e.g., clickstream) where old data naturally expires
+- **Log compaction** (`cleanup.policy=compact`) — Kafka keeps only the *latest* value per key, useful for representing current state (e.g., a `user-profile` topic where you only care about the latest version of each user)
+
+```
+Compacted topic "user-profiles":
+Before: [user1:v1] [user2:v1] [user1:v2] [user1:v3]
+After compaction: [user2:v1] [user1:v3]   ← only latest per key kept
+```
+
+## 5.8 Putting It Together — A Simple Example Flow
+
+```
+[Order Service] 
+     │ produces OrderPlaced (key=orderId)
+     ▼
+Topic: "orders" (6 partitions, retention=7 days)
+     │
+     ├──→ [Billing Consumer Group]     → charges card
+     ├──→ [Inventory Consumer Group]   → reserves stock
+     └──→ [Email Consumer Group]       → sends confirmation
+```
+
+Each service is independently deployable, independently scalable (by adjusting consumers per group), and if one goes down, it just resumes from its last committed offset — no events are lost.
+
+## 5.9 Common Pitfalls to Avoid
+
+| Pitfall | Why it hurts |
+|---|---|
+| Too few partitions | Caps future parallelism; hard to increase without breaking key ordering |
+| No schema versioning | Breaking changes crash downstream consumers |
+| Keying by something skewed (e.g., "region" with 90% traffic in one region) | Creates hot partitions |
+| Assuming exactly-once by default | Leads to double-processing bugs (e.g., double-charging) |
+| One giant topic for unrelated events | Forces every consumer to filter out noise |
+
+
 
 
 
