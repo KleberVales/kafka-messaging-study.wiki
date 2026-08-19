@@ -780,7 +780,228 @@ Kafka → External system: still needs idempotent writes at the external system
 
 Think of `acks` like requesting a certified mail receipt: `acks=0` is dropping a letter in a mailbox and walking away (no proof it arrived); `acks=1` is getting a signature from the first person at the door (but they might not have told the rest of the household yet); `acks=all` is getting a signature from everyone who's supposed to be home *before* you consider it delivered. Idempotence is like writing a unique tracking number on every letter, so if the postal service accidentally delivers your resend, the recipient recognizes it and just throws away the duplicate instead of opening it twice.
 
+# 4. Fine-Tuning Latency/Throughput in Kafka
+
+Latency and throughput are usually a **trade-off dial**, not two things you maximize simultaneously. Batching more data together increases throughput (fewer, bigger network round trips) but increases the time any individual message waits before being sent — hurting latency. Tuning Kafka is mostly about deciding where on that dial your workload needs to sit, then adjusting producer, broker, and consumer settings to match.
+
+```
+Low latency  ◄───────────────────────► High throughput
+(small, frequent batches)      (large, infrequent batches)
+```
 
 
+## 4.1 Producer-Side Tuning
 
+### `batch.size` and `linger.ms` — The Core Trade-off
+
+The producer buffers records per partition and sends them as a batch once either the batch fills up or `linger.ms` elapses — whichever comes first.
+
+```properties
+batch.size=16384      # default: 16KB — max bytes per batch, per partition
+linger.ms=0           # default: send immediately, don't wait to fill the batch
+```
+
+**For low latency:**
+```properties
+linger.ms=0            # send as soon as possible, don't wait around
+batch.size=16384        # keep default or smaller
+```
+```
+Event arrives → sent almost immediately, batch mostly empty
+```
+
+**For high throughput:**
+```properties
+linger.ms=20            # wait up to 20ms to accumulate more records
+batch.size=65536        # 64KB — larger batches = fewer requests, better compression
+```
+```
+Events arrive → buffered for up to 20ms → sent as one larger batch
+```
+
+Even a small `linger.ms` (5–20ms) can dramatically increase throughput under load, because it lets many records ride in a single network request instead of one request per record — the added latency per message is often negligible compared to the throughput gain.
+
+### Compression — Trade CPU for Network/Disk
+
+```properties
+compression.type=none    # default
+compression.type=lz4     # good balance of speed and compression ratio
+compression.type=snappy  # fast, moderate compression
+compression.type=zstd    # best compression ratio, slightly more CPU
+compression.type=gzip    # highest compression, slowest — rarely worth it for streaming
+```
+
+Compression happens on the **whole batch**, not per-record — so larger batches (higher `batch.size`/`linger.ms`) compress more effectively. This is one reason batching and compression tuning go together.
+
+```
+Uncompressed batch: 64KB → sent over network
+Compressed (lz4):   ~20KB → sent over network → less bandwidth, more producer CPU
+```
+
+For high-throughput pipelines, `lz4` or `zstd` are common defaults — they meaningfully cut network and broker disk I/O with modest CPU cost.
+
+### Buffer Memory
+
+```properties
+buffer.memory=33554432   # default: 32MB total across all partitions
+```
+
+If producers generate data faster than the broker can absorb it, this buffer fills up and `send()` starts blocking (up to `max.block.ms`) or throwing. For high-throughput producers, increasing this alongside `batch.size` avoids unnecessary backpressure.
+
+### `acks` Affects Latency Too
+
+This was covered under Delivery Guarantees, but it directly impacts latency:
+
+```
+acks=0    → fastest, no wait for any acknowledgment
+acks=1    → waits for leader write (moderate latency)
+acks=all  → waits for ISR replication (highest latency, safest)
+```
+
+If you need `acks=all` for durability but latency is still a concern, the lever to pull is usually `min.insync.replicas` and replica placement (e.g., same-rack replicas) rather than dropping `acks`.
+
+### Number of In-Flight Requests
+
+```properties
+max.in.flight.requests.per.connection=5   # default
+```
+
+Higher values let the producer pipeline more requests without waiting for each to be acknowledged — improving throughput. Note: if `enable.idempotence=true` (recommended), Kafka guarantees ordering even with up to 5 in-flight requests, so you get both throughput and correctness.
+
+---
+
+## 4.2 Consumer-Side Tuning
+
+### `fetch.min.bytes` and `fetch.max.wait.ms` — Consumer's Version of Batching
+
+The broker can either respond to a fetch request immediately or wait to accumulate more data — controlled from the consumer side.
+
+```properties
+fetch.min.bytes=1          # default — respond as soon as any data is available
+fetch.max.wait.ms=500      # default — max time to wait if fetch.min.bytes isn't met
+```
+
+**For low latency:**
+```properties
+fetch.min.bytes=1
+fetch.max.wait.ms=100
+```
+Broker responds almost immediately, even with just one small event available.
+
+**For high throughput:**
+```properties
+fetch.min.bytes=50000       # wait until 50KB is available
+fetch.max.wait.ms=500       # or up to 500ms, whichever first
+```
+```
+Consumer requests fetch → broker waits until 50KB accumulates OR 500ms passes → responds with a bigger batch
+```
+Fewer, larger fetch requests = less network overhead per event = higher throughput, at the cost of individual events waiting slightly longer before being delivered.
+
+### `max.poll.records` and `fetch.max.bytes`
+
+```properties
+max.poll.records=500        # default — max records returned per poll() call
+fetch.max.bytes=52428800    # default: 50MB — max data per fetch across all partitions
+```
+
+Larger values mean fewer `poll()` cycles for the same volume of data (higher throughput), but each batch takes longer to process, which risks tripping `max.poll.interval.ms` if processing per record is slow — so these two need to be tuned together.
+
+### Consumer Parallelism — Partitions and Threads
+
+Throughput on the consume side is fundamentally capped by **partition count**, since only one consumer in a group can read a given partition at a time.
+
+```
+Want 3x consumer throughput? Need ≥3 partitions AND ≥3 consumer instances in the group.
+```
+
+If you have more consumers than partitions, the extras sit idle — adding threads or instances beyond the partition count doesn't help. Increasing partitions is often the highest-leverage throughput change, but it has knock-on effects (rebalance time, more open file handles on brokers, and it can't be undone).
+
+### Prefetching Effect
+
+Kafka consumers prefetch data in the background while your app processes the previous batch, so well-tuned fetch settings can hide most of the network round-trip latency behind processing time — this is largely automatic, but benefits from `fetch.min.bytes`/`max.wait.ms` being reasonably sized rather than left at extremes.
+
+---
+
+## 4.3 Broker-Side Tuning
+
+### Number of Network/IO Threads
+
+```properties
+num.network.threads=3     # handles network requests
+num.io.threads=8          # handles disk I/O
+```
+
+Under-provisioned threads become a bottleneck under high load regardless of how well producers/consumers are tuned — a common cause of throughput ceilings that looks like a client-side problem but isn't.
+
+### Log Segment and Flush Settings
+
+```properties
+log.segment.bytes=1073741824     # 1GB per segment file
+log.flush.interval.messages=...  # how often to force fsync (usually left to OS page cache)
+```
+
+Kafka relies heavily on the OS page cache for performance rather than forcing frequent fsyncs — for most workloads, leaving flush settings at defaults and trusting replication (via `acks=all`) for durability outperforms forcing disk syncs on every write.
+
+### Replication Throughput
+
+```properties
+num.replica.fetchers=4    # threads used for inter-broker replication
+```
+
+If replication can't keep up with the write rate, the ISR shrinks (replicas fall behind and get marked out-of-sync), which — combined with `min.insync.replicas` — can start rejecting producer writes even though the leader itself is healthy.
+
+---
+
+## 4.4 Network and Batch Size at the OS Level
+
+```properties
+socket.send.buffer.bytes=102400
+socket.receive.buffer.bytes=102400
+```
+
+On high-throughput, high-latency networks (e.g., cross-region replication), increasing these OS-level socket buffers is a common but easy-to-miss lever — small buffers cap throughput regardless of how well application-level batching is tuned.
+
+---
+
+## 4.5 Common Tuning Profiles
+
+| Use case | Key settings |
+|---|---|
+| **Real-time (e.g., fraud detection, chat)** | `linger.ms=0`, `fetch.min.bytes=1`, small `batch.size`, `acks=1` (if durability trade-off acceptable) |
+| **High-throughput ingestion (e.g., clickstream, logs)** | `linger.ms=20-50`, large `batch.size` (64KB+), `compression.type=lz4`/`zstd`, large `fetch.min.bytes` |
+| **Durable + high throughput (e.g., financial transactions)** | `acks=all`, `min.insync.replicas=2`, larger batches + compression to offset the `acks=all` latency cost |
+
+---
+
+## 4.6 Measuring Before Tuning
+
+Tuning blind is a common mistake — always tune against real metrics, not assumptions:
+
+| Metric | What it tells you |
+|---|---|
+| `record-send-rate` / `records-consumed-rate` | Actual throughput |
+| `request-latency-avg` (producer) | End-to-end send latency |
+| `records-lag-max` (consumer) | Whether consumers are keeping up |
+| `batch-size-avg` (producer) | Whether `linger.ms`/`batch.size` are actually being utilized, or requests are going out mostly empty |
+| Broker `RequestQueueSize`, disk I/O metrics | Whether the broker itself is the bottleneck, not the client config |
+
+A very common anti-pattern: tuning `linger.ms` and `batch.size` up for throughput, but traffic is bursty and low-volume, so batches almost never fill — meaning you've added latency for zero throughput benefit. Check `batch-size-avg` against your configured `batch.size` to see if batching is actually kicking in.
+
+---
+
+## 4.7 Common Pitfalls
+
+| Pitfall | Consequence |
+|---|---|
+| `linger.ms=0` under high load | Many small requests, wasted network overhead, lower throughput than necessary |
+| Large `linger.ms` on bursty/low-volume traffic | Added latency with no real batching benefit |
+| Increasing consumer threads beyond partition count | Extra consumers sit idle, no throughput gain |
+| `acks=all` blamed for "Kafka is slow" without checking `min.insync.replicas`/replica health | Root cause is often a lagging/unhealthy replica, not the acks setting itself |
+| Compression left off in high-volume topics | Unnecessary network and disk I/O cost |
+| Tuning client-side only, ignoring broker thread/disk config | Broker becomes the bottleneck regardless of client tuning |
+
+## 4.8 Analogy
+
+Think of `linger.ms`/`batch.size` like a shuttle bus deciding when to leave the station: leave the moment one passenger boards (`linger.ms=0`) and you get people to their destination fast, but you're running mostly-empty buses constantly — expensive and inefficient at scale. Wait until the bus is full or a timer expires (`linger.ms=20`, larger `batch.size`) and each trip carries more people per unit of fuel (network overhead), but the first passenger who boarded waits a bit longer than they would otherwise. Neither is "correct" — it depends whether your priority is getting each individual passenger there fastest, or moving the most passengers per hour.
 
