@@ -1,5 +1,9 @@
 # 1. building robust clients
 
+## 1.1 Robust Producers
+## 1.2 Robust Consumers
+## 1.3 Cross-Cutting Concerns for Both
+
 # 2. Handling Serialization
 
 # 3. Delivery Guarantees
@@ -116,7 +120,6 @@ If the broker is slow and you keep calling `send()`, the producer's internal buf
 buffer.memory=33554432     # total memory for unsent records
 max.block.ms=60000         # how long send() blocks before throwing, once buffer is full
 ```
-
 
 ## 1.2 Robust Consumers
 
